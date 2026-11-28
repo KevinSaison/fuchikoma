@@ -13,6 +13,8 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - The RFC template (`rfcs/TEMPLATE.md`) and a guide to the RFC process and its
   14-day comment period (`rfcs/README.md`).
 - The `rfc` commit scope in `CONTRIBUTING.md`.
+- Temporary founding period rules in `GOVERNANCE.md`, which apply until gate A
+  (RFC 000), and the "Accepted (founding period)" RFC status.
 
 ## [0.0.2] - 2026-11-25
 

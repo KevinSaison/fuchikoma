@@ -13,12 +13,12 @@ community spaces of the project.
 1. **Public by default.** Decisions, discussions and votes happen in public
    places and are recorded in the repository.
 2. **No single point of control.** No individual and no company can decide
-   alone, relicense the code or take over the project's assets.
+   alone, relicense the code or take over the project's assets. Until gate A,
+   see the temporary exception in [Founding period](#founding-period).
 3. **Money buys no votes.** Sponsors and employers have no say in technical
    decisions.
 4. **Written rules.** Roles, powers and procedures are documented here, and
    changing them follows a documented process.
-
 ## Roles
 
 ### Contributor
@@ -98,7 +98,6 @@ Every release manager must:
 4. **Report a loss at once.** A lost device, a lost key or a suspected
    compromise is reported to the other maintainers without delay. The key is
    revoked and replaced.
-
 Releases are published by the release workflow through RubyGems trusted
 publishing, so no long-lived API key is stored in the repository or on a
 personal machine. The gemspec also sets `rubygems_mfa_required`, so that any
@@ -112,7 +111,6 @@ manual operation on the gem requires MFA.
 - **Accounts.** The owners of the gem on RubyGems.org are the release managers
   and nobody else, and each of them has MFA enabled.
 - **Reviews.** The twice-yearly access review checks both points.
-
 ### Appointing and suspending release managers
 
 The steering group appoints release managers among the maintainers and lists
@@ -136,7 +134,6 @@ calendar, governance changes and relations with the fiscal host.
 - Members act in the interest of the project, not of their employer.
 - Its current members are listed in `MAINTAINERS.md`, published when the
   project passes its first gate (see [Releases and gates](#releases-and-gates)).
-
 ### Membership and vacancies
 
 The first steering group is formed by the founding maintainers. Afterwards, a
@@ -151,6 +148,50 @@ A member declares any personal or employer interest in a topic and does not
 vote on it when the interest is direct. If the employer limit would be broken
 by a change of job, the group has three months to restore the balance.
 
+## Founding period
+
+This section is a **temporary exception** to the "No single point of control"
+principle, adopted through [RFC 000](rfcs/000-founding-period.md). The project
+has a single maintainer, so it cannot yet form a steering group. The founding
+maintainer is Kevin Saison.
+
+The rules below prevail over the rest of this document where they differ. They
+expire automatically when gate A is passed (see
+[Releases and gates](#releases-and-gates)); the review described in rule 5
+follows.
+
+1. **Duration.** The founding period starts when RFC 000 is accepted and ends
+   automatically when gate A is passed. If another maintainer is appointed
+   before then, rules 2 and 4 stop applying: RFCs are decided by a majority of
+   the maintainers, a tie meaning the proposal is not adopted, and authors again
+   need an approving review. The other rules apply until gate A.
+2. **Decision.** The founding maintainer exercises the powers of the steering
+   group to decide RFCs, including on blocking objections. No separate voting
+   period follows the comment period. This rule grants no other power of the
+   steering group.
+3. **Transparency.** The comment period still lasts at least 14 calendar days.
+   Each RFC is announced publicly when its pull request opens. Every comment is
+   answered in public before the decision. The "Decision" section gives the
+   reasons, lists the unresolved objections, says so if nobody else commented
+   and declares any personal or employer interest. Having written an RFC does
+   not prevent the founding maintainer from deciding it.
+4. **Merging.** The founding maintainer may merge his own pull request without
+   an approving review once every check passes. Changes still go through a pull
+   request, and open review comments are answered before merging. RFC pull
+   requests also wait for their decision.
+5. **Review.** Any RFC other than RFC 000 accepted during the founding period
+   has the status "Accepted (founding period)" and can be implemented like any
+   accepted RFC. Within 30 days of its formation, the first steering group
+   confirms or reopens each of these RFCs. One that is not reopened in that time
+   is confirmed. Reopening takes a new RFC, and the original remains in force
+   until the new one is decided.
+6. **Limits.** These rules cannot be used to change the rules on assets, money
+   and neutrality, the removal rules, or the composition and voting rules of the
+   steering group that apply after the founding period. Such changes wait for the
+   steering group.
+7. **Security reports.** The founding maintainer alone monitors the private
+   disclosure address. The targets of [`SECURITY.md`](SECURITY.md) are
+   unchanged.
 ## How decisions are made
 
 ### Everyday changes: lazy consensus
@@ -169,7 +210,6 @@ public **RFC** (Request for Comments) first. This includes:
 - a new runtime dependency;
 - a change to the roadmap, the release policy or the supported Ruby versions;
 - a change to this governance document.
-
 If you are unsure whether something needs an RFC, ask in an issue.
 
 ### The RFC process
@@ -192,7 +232,6 @@ If you are unsure whether something needs an RFC, ask in an issue.
    implement them.
 6. **Implementation and changes.** Implementation follows the normal pull
    request flow. A later change to an accepted decision needs a new RFC.
-
 Smaller architectural decisions that do not need a full RFC are recorded as
 architecture decision records (ADRs) in the repository.
 
@@ -216,7 +255,8 @@ steering group is handled without that member.
 
 Vulnerabilities are handled privately following [SECURITY.md](SECURITY.md),
 with a 90-day target for fixing confirmed issues. The private disclosure
-address is monitored by at least two maintainers.
+address is monitored by at least two maintainers, except during the
+[founding period](#founding-period).
 
 ## Releases and gates
 
@@ -233,7 +273,6 @@ address is monitored by at least two maintainers.
   group cuts scope rather than lowering the gate.
 - **Gate A** requires three maintainers from at least two employers and a
   fiscal host to be published.
-
 ## Assets, money and neutrality
 
 - The **repository, the trademark and the domain names** are held by a
@@ -249,7 +288,6 @@ address is monitored by at least two maintainers.
   group.
 - The name and logo may be used for compatible plugins and community
   meetups, following a trademark policy published at launch.
-
 ## Communication
 
 Discussions take place in public: issues, pull requests, the project forum and
@@ -262,3 +300,4 @@ This document can be changed through the RFC process. Changes that touch the
 steering group's composition, the voting rules, the neutrality of the project
 or the removal rules need approval by a **two-thirds majority** of the
 steering group, after the full public comment period.
+

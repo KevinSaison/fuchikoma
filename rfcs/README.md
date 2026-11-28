@@ -38,15 +38,17 @@ those rules. If the two ever differ, `GOVERNANCE.md` prevails.
 
 After the comment period, a maintainer proposes to accept, reject or postpone
 the RFC, and it is decided as described in
-[GOVERNANCE.md](../GOVERNANCE.md#the-rfc-process). The votes and the reasons are
-public. The author records them in the "Decision" section, sets the final status
-and adds the RFC to the index below. The pull request is then merged, whatever
-the outcome.
+[GOVERNANCE.md](../GOVERNANCE.md#the-rfc-process). Until gate A, the
+[founding period](../GOVERNANCE.md#founding-period) rules say who decides. The
+votes and the reasons are public. The author records them in the "Decision"
+section, sets the final status and adds the RFC to the index below. The pull
+request is then merged, whatever the outcome.
 
 | Status | Meaning |
 |--------|---------|
 | Proposed | The pull request is open for comments |
 | Accepted | The proposal is adopted and can be implemented |
+| Accepted (founding period) | Adopted during the founding period and can be implemented; the first steering group confirms or reopens it |
 | Rejected | The proposal is not adopted, for the stated reasons |
 | Postponed | The proposal may be reconsidered later |
 | Withdrawn | The author has dropped the proposal |
