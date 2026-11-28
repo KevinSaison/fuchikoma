@@ -60,8 +60,8 @@ type(scope): subject
   `build`, `ci` or `chore`.
 - **scope** is one of `runtime`, `router`, `schema`, `data`, `scope`, `view`,
   `front`, `realtime`, `jobs`, `auth`, `ai`, `cli`, `test`, `obs`, `deploy`,
-  `i18n`, `gov`, `docs` or `ci`. It can be omitted for changes that touch the
-  whole project.
+  `i18n`, `gov`, `rfc`, `docs` or `ci`. It can be omitted for changes that
+  touch the whole project.
 - The subject is short, in the imperative mood, and has no final full stop.
 Example: `feat(router): add 404 and 405 handling with Allow header`
 
@@ -80,8 +80,10 @@ A change that needs a design decision links the RFC that records it.
 
 Substantial changes (a new public concept, an API change, a new dependency, a
 change of governance) go through a public RFC with a fixed comment period.
-[GOVERNANCE.md](GOVERNANCE.md) describes the process. If you are unsure whether
-your idea needs an RFC, open an issue and ask.
+[GOVERNANCE.md](GOVERNANCE.md) describes the process, and
+[`rfcs/README.md`](rfcs/README.md) explains how to write one from the template
+and how the 14-day comment period is counted. If you are unsure whether your
+idea needs an RFC, open an issue and ask.
 
 ## Developer Certificate of Origin
 
@@ -172,4 +174,3 @@ text is released under CC BY 4.0, and code examples inside it under MIT.
 Questions are welcome. Open a discussion or an issue, and mention what you
 tried and what you expected. A mentoring programme and a monthly contributor
 call are planned: they will be announced here once they exist.
-
