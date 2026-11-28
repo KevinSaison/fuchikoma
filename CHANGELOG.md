@@ -8,6 +8,12 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Added
+
+- The RFC template (`rfcs/TEMPLATE.md`) and a guide to the RFC process and its
+  14-day comment period (`rfcs/README.md`).
+- The `rfc` commit scope in `CONTRIBUTING.md`.
+
 ## [0.0.2] - 2026-11-25
 
 Supply chain and release automation. There is still no framework code.
