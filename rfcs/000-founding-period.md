@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Proposed |
+| Status | Approved |
 | Author | Kevin Saison (KevinSaison) |
 | Pull request | To be added once the pull request is open |
 | Roadmap release | v0.0.3 |

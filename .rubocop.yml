@@ -5,6 +5,7 @@ AllCops:
   Exclude:
     - "vendor/**/*"
     - "tmp/**/*"
+    - "rfcs/**/*"
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
