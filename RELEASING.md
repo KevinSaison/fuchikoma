@@ -100,13 +100,20 @@ After the pull request is merged, run **Actions → Release → Run workflow** o
 `main`. The `verify` and `build` jobs must pass; `publish` and `github-release`
 are skipped.
 
-Download the `release-dist` artifact and check it:
+Download the `release-dist` artifact from the completed dry-run page, or with
+`gh run download RUN_ID --repo KevinSaison/fuchikoma --name release-dist --dir release-dist`,
+and run the following commands from the directory containing `SHA256SUMS` and
+the release files:
 
 ```sh
 sha256sum -c SHA256SUMS
 gh attestation verify fuchikoma-X.Y.Z.gem --repo KevinSaison/fuchikoma
 gh attestation verify fuchikoma-X.Y.Z.cdx.json --repo KevinSaison/fuchikoma
 ```
+
+On macOS, use `shasum -a 256 -c SHA256SUMS` instead of `sha256sum` for both
+checksum checks in this runbook. Attestation verification requires GitHub CLI
+with the `gh attestation` commands available.
 
 Open the SBOM and check that the gem is the main component and that the
 runtime dependencies are the ones you expect. A gem with no runtime
