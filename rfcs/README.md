@@ -60,4 +60,9 @@ needs a new RFC.
 
 | RFC | Title | Status | Decided on |
 |-----|-------|--------|------------|
-| | No RFC has been decided yet | | |
+| [000](000-founding-period.md) | Founding period with a single maintainer | Accepted (founding period) | 2026-12-04 |
+| [001](001-fiber-runtime.md) | Fiber runtime and what blocks or yields | Accepted (founding period) | 2026-12-04 |
+| [002](002-schema-dsl.md) | Schema DSL for params, bodies, responses and props | Accepted (founding period) | 2026-12-04 |
+| [003](003-scope-object.md) | Scope object and the explicit unscoped escape hatch | Accepted (founding period) | 2026-12-04 |
+| [004](004-persistence-adapter.md) | Persistence adapter contract | Accepted (founding period) | 2026-12-04 |
+| [005](005-sidecar-mode.md) | Sidecar mode with a Rails app | Accepted (founding period) | 2026-12-04 |

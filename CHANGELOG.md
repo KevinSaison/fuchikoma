@@ -8,13 +8,40 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-04
+
+First RFCs. There is still no framework code: this release records the design
+decisions that the code will follow. RFC 000 to 005 were accepted by the single
+maintainer under the founding period rules.
+
 ### Added
 
 - The RFC template (`rfcs/TEMPLATE.md`) and a guide to the RFC process and its
-  14-day comment period (`rfcs/README.md`).
+  14-day comment period (`rfcs/README.md`), with an index of decided RFCs.
 - The `rfc` commit scope in `CONTRIBUTING.md`.
 - Temporary founding period rules in `GOVERNANCE.md`, which apply until gate A
   (RFC 000), and the "Accepted (founding period)" RFC status.
+- RFC 001, fiber runtime: one loop thread, what blocks and what yields, how
+  blocking work is offloaded, and cancellation. A runnable probe is in
+  `rfcs/001-fiber-runtime/`.
+- RFC 002, schema DSL: one strict, typed definition for params, bodies,
+  responses and props, with `422` problem documents.
+- RFC 003, scope object: an immutable `Fuchikoma::Scope` for each request, scoped
+  repositories, and the explicit, logged `unscoped` escape hatch.
+- RFC 004, persistence adapter contract: a fiber-safe pool, a structured query
+  tree with the scope rewrite, and a contract for Sequel now and ActiveRecord
+  later.
+- RFC 005, sidecar mode with a Rails app: reading the Rails session with derived
+  keys, a request guard, read-only Rails tables and a health check. A reference
+  cookie reader is in `rfcs/005-sidecar-mode/`.
+
+### Notes
+
+- RFC 003, 004 and 005 propose changes to the roadmap (new items in v0.2.3 to
+  v0.2.5, and read-only Rails tables moved from v0.5.0 to v0.2.5). The roadmap
+  has not been updated yet.
+- Every RFC was accepted without waiting for the 14-day comment period, as RFC
+  000 allows during the founding period.
 
 ## [0.0.2] - 2026-11-25
 
@@ -64,6 +91,7 @@ First release: the repository skeleton. There is no framework code yet.
 - Issue templates, a pull request template and `CODEOWNERS`.
 - A README with the vision, a status banner and the non-goals.
 
-[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/KevinSaison/fuchikoma/releases/tag/v0.0.1
