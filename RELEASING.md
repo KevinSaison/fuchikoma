@@ -71,6 +71,49 @@ Do this once, before the first release.
    exists and the variable is no longer needed.
 4. Check that the release managers are the only owners of the gem.
 
+## Reproducing a published gem
+
+A byte-for-byte rebuild needs the release commit, the same RubyGems version
+and a zlib that compresses the same way. The gem contents can be identical
+while the bytes differ.
+
+1. Download the published gem and check it:
+   ```sh
+   gh release download vX.Y.Z --repo KevinSaison/fuchikoma
+   sha256sum -c SHA256SUMS
+   ```
+
+2. Read the RubyGems version that built it, and use the same one:
+   ```sh
+   gem specification fuchikoma-X.Y.Z.gem rubygems_version --local
+   gem update --system X.Y.Z # use the version printed above
+   ```
+   `gem update --system` replaces RubyGems for the whole Ruby installation, so
+   run it in a throwaway rbenv/rvm version rather than your daily one.
+
+3. Check that your zlib is the classic one. A version ending in `.zlib-ng`
+   compresses differently and gives a different gem:
+   ```sh
+   ruby -rzlib -e 'puts Zlib.zlib_version'
+   ```
+
+4. Check out the release commit, derive its timestamp, build and compare:
+   ```sh
+   git checkout vX.Y.Z # or the release commit SHA
+   export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+   mkdir -p rebuilt
+   gem build fuchikoma.gemspec --output rebuilt/fuchikoma-X.Y.Z.gem
+   cmp fuchikoma-X.Y.Z.gem rebuilt/fuchikoma-X.Y.Z.gem && echo identical
+   ```
+
+If the files differ, unpack both with `tar -xf` and compare `metadata.gz`,
+`data.tar.gz` and `checksums.yaml.gz` after decompressing: identical content
+with different bytes points to the compression library, a different
+`rubygems_version` to the RubyGems version. RubyGems 4.1.0 also changes the
+YAML formatting of the metadata (`RUBYGEMS_USE_PSYCH=true` restores the old
+format), but its `rubygems_version` line still differs from a gem built with
+4.0.20, so it cannot make that gem byte-identical.
+
 ## Releasing
 
 ### 1. Prepare the release
