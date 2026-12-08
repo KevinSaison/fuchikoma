@@ -60,7 +60,7 @@ type(scope): subject
   `build`, `ci` or `chore`.
 - **scope** is one of `runtime`, `router`, `schema`, `data`, `scope`, `view`,
   `front`, `realtime`, `jobs`, `auth`, `ai`, `cli`, `test`, `obs`, `deploy`,
-  `i18n`, `gov`, `rfc`, `docs` or `ci`. It can be omitted for changes that
+  `i18n`, `gov`, `rfc`, `bench`, `docs` or `ci`. It can be omitted for changes that
   touch the whole project.
 - The subject is short, in the imperative mood, and has no final full stop.
 Example: `feat(router): add 404 and 405 handling with Allow header`

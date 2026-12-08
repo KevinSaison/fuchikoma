@@ -1,0 +1,39 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Checks that a running application answers the scenarios as specified.
+# Usage: ruby bench/bin/check URL [SCENARIO...]
+# UPSTREAM_URL is the address of bench/bin/upstream, as the application sees it.
+
+require_relative "../lib/bench/checker"
+
+url, *names = ARGV
+known = Bench::SCENARIOS.map(&:name)
+unless url&.match?(%r{\Ahttps?://}) && (names - known).empty?
+  abort "usage: ruby bench/bin/check URL [#{known.join("|")}...]"
+end
+
+UPSTREAM_URL = ENV.fetch("UPSTREAM_URL", "http://127.0.0.1:9393")
+
+def next_serial
+  JSON.parse(Net::HTTP.get(URI("#{UPSTREAM_URL}/delay/check"))).fetch("serial")
+end
+
+# An application that cannot be reached, or stops answering, fails the scenario.
+def failures_of(url, scenario)
+  Bench::Client.open(url) do |client|
+    Bench::Checker.new(client, upstream: method(:next_serial)).failures(scenario)
+  end
+rescue SystemCallError, SocketError, IOError, Timeout::Error, Net::HTTPBadResponse => e
+  ["#{e.class}: #{e.message}"]
+end
+
+selected = Bench::SCENARIOS.select { |scenario| names.empty? || names.include?(scenario.name) }
+passed = selected.map do |scenario|
+  failures = failures_of(url, scenario)
+  puts "#{failures.empty? ? "ok  " : "FAIL"} #{scenario.name}"
+  failures.first(10).each { |failure| puts "     #{failure}" }
+  puts "     ... and #{failures.size - 10} more" if failures.size > 10
+  failures.empty?
+end
+exit(passed.all? ? 0 : 1)

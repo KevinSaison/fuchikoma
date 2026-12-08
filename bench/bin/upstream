@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs the 200 ms upstream of the slow_upstream scenario.
+# Usage: ruby bench/bin/upstream [PORT] [HOST]
+
+require_relative "../lib/bench/upstream"
+
+# One descriptor per waiting request: raise the soft limit as far as allowed.
+_, hard = Process.getrlimit(:NOFILE)
+begin
+  Process.setrlimit(:NOFILE, hard, hard)
+rescue Errno::EINVAL
+  warn "upstream: could not raise the file descriptor limit, see ulimit -n"
+end
+
+upstream = Bench::Upstream.new(port: Integer(ARGV.fetch(0, "9393")), host: ARGV.fetch(1, "127.0.0.1"))
+%w[INT TERM].each { |signal| trap(signal) { upstream.stop } }
+warn "upstream listening on port #{upstream.port}"
+upstream.run

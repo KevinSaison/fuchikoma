@@ -8,6 +8,14 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Added
+
+- The benchmark harness in `bench/`: four scenarios (hello world, JSON
+  response, 200 ms slow upstream and 10,000 routes), the slow upstream they use,
+  and `bench/bin/check`, which verifies that an application answers them as
+  specified. It measures nothing yet, and it is not part of the gem.
+- The `bench` commit scope in `CONTRIBUTING.md`.
+
 ## [0.0.3] - 2026-12-04
 
 First RFCs. There is still no framework code: this release records the design
