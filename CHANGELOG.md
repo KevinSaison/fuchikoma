@@ -25,6 +25,10 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - A Docker image and Compose file in `bench/docker/` with Ruby, wrk and the
   gems of the four applications. They have been validated with
   `docker compose config` only.
+- The `Bench` workflow, which runs the benchmarks every night in the Docker
+  image and stores `results.json` as a workflow artifact and on the
+  `bench-results` branch, with `.github/scripts/store-bench-results.sh` to do
+  it. It has not run on GitHub yet.
 - The `bench` commit scope in `CONTRIBUTING.md`.
 
 ## [0.0.3] - 2026-12-04

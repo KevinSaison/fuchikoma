@@ -212,6 +212,41 @@ The files were checked with `docker compose config`. The image build and a run
 inside the container were **not** executed by their author, who had no Docker
 daemon; run one before relying on them.
 
+## Nightly run
+
+The `Bench` workflow (`.github/workflows/bench.yml`) builds the Docker image
+and runs `bench/bin/run` every night at 01:23 UTC with 3 runs, 30 seconds of
+measure and 10 of warm-up, the application, wrk and the upstream pinned to
+three different CPUs. It can also be started by hand from the Actions tab, with
+other values; a manual run stores nothing unless "store" is ticked.
+
+Each run's `results.json` and logs are kept as the `bench-results` workflow
+artifact for 90 days. A run that completed without any error is also added to
+the `bench-results` branch, where the history stays:
+
+- `results/<UTC date>-<commit>.json`, for example `20261209T012345Z-bf7b904.json`;
+- `index.json`, `{"schema": 1, "files": [...]}`, the names of those files,
+  oldest first;
+- a `README.md`.
+
+A run that fails, or has any measurement with an `error`, is not stored, and
+the workflow shows as failed. `.github/scripts/store-bench-results.sh` does the
+storing and refuses a document that is not a complete schema 1 one.
+
+Be careful with what these figures mean:
+
+- The machine is a shared GitHub-hosted runner. Its neighbours, its CPU model
+  and its clock vary from night to night, and `results.json` records the CPU
+  model and count but cannot record the load of the host. A change of a few
+  percent from one night to the next is noise. Use the history to see trends.
+- They are not the published comparison. That one is made on a machine whose
+  hardware is stated with the report.
+- The workflow was validated by reading it and by running the storing script
+  against a local repository. It has not run on GitHub yet: the first scheduled
+  or manual run is its first real test.
+- GitHub disables scheduled workflows in a repository that has had no activity
+  for 60 days.
+
 ## What the upstream can hold
 
 One Ruby thread serves every connection. Measured with wrk, persistent

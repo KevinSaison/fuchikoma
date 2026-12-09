@@ -1,0 +1,118 @@
+name: Bench
+
+# Runs the benchmark harness every night in the Docker image of bench/docker/
+# and stores the results as JSON: as a workflow artifact, and on the
+# bench-results branch, where the history is kept.
+#
+# The machine is a shared GitHub-hosted runner. Its figures are noisy and show
+# a trend over time. They are not the published comparison, which is made on a
+# machine whose hardware is stated (see bench/README.md).
+#
+# A manual run is a try-out: it stores nothing on the branch unless "store" is
+# ticked. GitHub stops scheduled workflows of a repository with no activity for
+# 60 days.
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Measurements per scenario and application
+        default: "3"
+      duration:
+        description: Measured seconds of each
+        default: "30"
+      warmup:
+        description: Discarded seconds before it
+        default: "10"
+      store:
+        description: Store the results on the bench-results branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      RUNS: ${{ inputs.runs || '3' }}
+      DURATION: ${{ inputs.duration || '30' }}
+      WARMUP: ${{ inputs.warmup || '10' }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the settings and the machine
+        run: |
+          for value in "$RUNS" "$DURATION" "$WARMUP"; do
+            case "$value" in
+              ''|*[!0-9]*) echo "::error::settings must be whole numbers"; exit 1 ;;
+            esac
+          done
+          # One CPU each for the application, wrk and the upstream.
+          if [ "$(nproc)" -lt 3 ]; then
+            echo "::error::the run needs 3 CPUs, this machine has $(nproc)"
+            exit 1
+          fi
+
+      - name: Build the benchmark image
+        run: docker compose -f bench/docker/compose.yml build
+
+      - name: Run the benchmarks
+        env:
+          BENCH_COMMIT: ${{ github.sha }}
+        run: |
+          mkdir -p bench/results
+          docker compose -f bench/docker/compose.yml run --rm bench \
+            --runs "$RUNS" --duration "$DURATION" --warmup "$WARMUP" \
+            --app-cpus 0 --load-cpus 1 --upstream-cpus 2 \
+            --output /fuchikoma/bench/results/nightly
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-results
+          path: bench/results/nightly/
+          if-no-files-found: warn
+          retention-days: 90
+
+  store:
+    name: Store the results
+    needs: measure
+    if: github.event_name == 'schedule' || inputs.store
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download the results
+        uses: actions/download-artifact@v8
+        with:
+          name: bench-results
+          path: ${{ runner.temp }}/results
+
+      - name: Add them to the bench-results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCH_REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          script="$PWD/.github/scripts/store-bench-results.sh"
+          mkdir "${RUNNER_TEMP}/data"
+          cd "${RUNNER_TEMP}/data"
+          "$script" "${RUNNER_TEMP}/results/results.json"
