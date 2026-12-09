@@ -1,0 +1,8 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+# The parts of Rails an API without a database loads.
+gem "actionpack", "8.1.4.1"
+gem "puma", "8.1.4"
+gem "railties", "8.1.4.1"

@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs a reference application in production mode.
+# Usage: ruby bench/bin/serve rails|rage|roda|hanami
+# See bench/README.md for the environment variables.
+
+require "securerandom"
+require_relative "../lib/bench/apps"
+
+app = Bench::APPS[ARGV.first] or abort "usage: ruby bench/bin/serve #{Bench::APPS.keys.join("|")}"
+
+env = app.env(ENV)
+# Rails wants one to boot. Nothing here signs anything, so a new one each time.
+env["SECRET_KEY_BASE"] = SecureRandom.hex(64)
+Dir.chdir(app.directory)
+exec(env, *app.command)

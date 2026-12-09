@@ -14,6 +14,10 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   response, 200 ms slow upstream and 10,000 routes), the slow upstream they use,
   and `bench/bin/check`, which verifies that an application answers them as
   specified. It measures nothing yet, and it is not part of the gem.
+- Reference applications for the four scenarios in `bench/apps/`: Rails 8.1.4.1
+  (API only), Rage 1.29.1, Roda 3.110.0 and Hanami 3.0.3, each with a pinned
+  `Gemfile`. `bench/bin/serve` runs one in production mode and
+  `bench/bin/conform` checks all of them against the scenarios.
 - The `bench` commit scope in `CONTRIBUTING.md`.
 
 ## [0.0.3] - 2026-12-04
