@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Measures the reference applications and writes bench/results/<date>/results.json.
+# Usage: ruby bench/bin/run [options] [rails|rage|roda|hanami...]
+# Needs wrk (https://github.com/wg/wrk, set WRK if it is not on the PATH), Linux
+# and `bundle install` run in each bench/apps/NAME.
+
+require "optparse"
+require "time"
+require_relative "../lib/bench/run"
+
+options = { runs: 3, duration: 30, warmup: 10, timeout: 10, workers: 1, threads: 5, cpus: {},
+            scenarios: Bench::PROFILES.keys, output: nil }
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: ruby bench/bin/run [options] [#{Bench::APPS.keys.join("|")}...]"
+  opts.on("--runs N", Integer, "measurements per scenario and application (default 3)") { |v| options[:runs] = v }
+  opts.on("--duration SECONDS", Integer, "measured time of each (default 30)") { |v| options[:duration] = v }
+  opts.on("--warmup SECONDS", Integer, "discarded time before it (default 10)") { |v| options[:warmup] = v }
+  opts.on("--timeout SECONDS", Integer, "wrk request timeout (default 10)") { |v| options[:timeout] = v }
+  opts.on("--scenarios LIST", Array, "comma separated (default all four)") { |v| options[:scenarios] = v }
+  opts.on("--workers N", Integer, "processes per application (default 1)") { |v| options[:workers] = v }
+  opts.on("--threads N", Integer, "threads per process on Puma (default 5)") { |v| options[:threads] = v }
+  opts.on("--app-cpus LIST", "pin the application, as taskset -c writes it") { |v| options[:cpus]["app"] = v }
+  opts.on("--load-cpus LIST", "pin wrk") { |v| options[:cpus]["load"] = v }
+  opts.on("--upstream-cpus LIST", "pin the upstream") { |v| options[:cpus]["upstream"] = v }
+  opts.on("--output DIR", "where to write (default bench/results/<date>)") { |v| options[:output] = v }
+end
+names = parser.parse(ARGV)
+names = Bench::APPS.keys if names.empty?
+abort parser.help unless (names - Bench::APPS.keys).empty? &&
+                         (options[:scenarios] - Bench::PROFILES.keys).empty? &&
+                         options.values_at(:runs, :duration, :workers, :threads).all?(&:positive?)
+
+output = options[:output] || File.expand_path("../results/#{Time.now.utc.strftime("%Y%m%dT%H%M%SZ")}", __dir__)
+settings = Bench::Settings.new(**options.slice(:runs, :scenarios, :workers, :threads, :cpus), output:)
+load = Bench::Load.new(**options.slice(:duration, :warmup, :timeout), cpus: options[:cpus]["load"])
+begin
+  passed = Bench::Run.new(apps: Bench::APPS.values_at(*names), settings:, load:).call
+rescue Bench::Error, Bench::Servers::Error => e
+  abort e.message
+end
+exit(passed ? 0 : 1)

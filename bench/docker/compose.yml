@@ -1,0 +1,28 @@
+# Runs bench/bin/run in the benchmark image. From the repository root:
+#
+#   BENCH_COMMIT=$(git rev-parse HEAD) \
+#     docker compose -f bench/docker/compose.yml run --rm bench --runs 3 \
+#     --app-cpus 0 --load-cpus 1 --upstream-cpus 2
+#
+# Results are written to bench/results/ on the host. Arguments after `bench` are
+# the options of bench/bin/run, see bench/README.md.
+name: fuchikoma-bench
+
+services:
+  bench:
+    build:
+      context: ../..
+      dockerfile: bench/docker/Dockerfile
+    image: fuchikoma-bench:local
+    # A real init process collects the processes that the servers leave behind.
+    init: true
+    environment:
+      # The image has no .git directory, so the commit is passed in.
+      BENCH_COMMIT: ${BENCH_COMMIT:-unknown}
+    # One descriptor for each of the 1,000 waiting requests, on both sides.
+    ulimits:
+      nofile:
+        soft: 1048576
+        hard: 1048576
+    volumes:
+      - ../results:/fuchikoma/bench/results

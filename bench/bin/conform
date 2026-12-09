@@ -5,48 +5,17 @@
 # Usage: ruby bench/bin/conform [rails|rage|roda|hanami...]
 
 require "rbconfig"
-require "socket"
 require_relative "../lib/bench/apps"
+require_relative "../lib/bench/servers"
 
 PORT = Integer(ENV.fetch("PORT", "3000"))
 UPSTREAM_PORT = 9393
 
-def listening?(port)
-  TCPSocket.new("127.0.0.1", port).close
-  true
-rescue Errno::ECONNREFUSED
-  false
-end
-
 # Runs a script of this directory for the duration of the block.
-def with_server(port, env, script, *)
-  # A server left over from another run would be checked in place of this one.
-  abort "port #{port} is already in use" if listening?(port)
-
-  pid = Process.spawn(env, RbConfig.ruby, File.join(__dir__, script), *)
-  begin
-    wait_for(port, pid)
-    yield
-  ensure
-    stop(pid)
-  end
-end
-
-def wait_for(port, pid)
-  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 60
-  until listening?(port)
-    abort "the server stopped before listening" if Process.wait(pid, Process::WNOHANG)
-    abort "nothing listens on port #{port} after 60 s" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
-
-    sleep 0.1
-  end
-end
-
-def stop(pid)
-  Process.kill("TERM", pid)
-  Process.wait(pid)
-rescue Errno::ESRCH, Errno::ECHILD
-  nil
+def with_server(port, env, script, *, &)
+  Bench::Servers.run(port, env, [RbConfig.ruby, File.join(__dir__, script), *], log: $stdout, &)
+rescue Bench::Servers::Error => e
+  abort e.message
 end
 
 def check(name, scenario_env, *scenarios)

@@ -1,12 +1,14 @@
 # Benchmarks
 
-The harness that will compare web frameworks. It is a development tool and is not
-part of the gem. It needs Ruby 3.4 or later and no other gem.
+The harness that compares web frameworks. It is a development tool and is not
+part of the gem. It needs Ruby 3.4 or later, [wrk](https://github.com/wg/wrk)
+4.2.0 and Linux. The reference applications need Bundler as well.
 
-**It measures nothing yet.** It defines what each application must do and checks
-that it does it, because two frameworks can only be compared when they do the
-same work. The reference applications, the load generator, the report and the
-full methodology come in the next commits.
+**It has produced no published result yet.** It defines what each application
+must do, checks that it does it, starts each one and loads it. The nightly run,
+the report page and the full methodology come in the next commits. Figures
+measured on a development machine, such as the ones below, are for checking the
+harness, not for comparing frameworks.
 
 ## Scenarios
 
@@ -112,20 +114,118 @@ Not done yet: the versions are what the gem index served on 9 December 2026, and
 nobody but the author has read these applications. Anyone who thinks one is
 written unfairly against its framework should open an issue.
 
+## Load generator
+
+`bench/bin/load` runs wrk against an application that is already running and
+already passes the check, and prints one JSON document:
+
+```sh
+ruby bench/bin/load http://127.0.0.1:3000 hello --duration 30 --warmup 10 --cpus 1
+```
+
+It runs wrk twice: first for `--warmup` seconds, whose result is thrown away,
+then for `--duration` seconds. wrk comes from the `WRK` environment variable or
+the `PATH`. `--cpus` pins wrk with `taskset -c`. The script is
+`bench/load/load.lua`.
+
+wrk keeps its connections open for the whole run and sends the next request when
+the previous answer arrives (a closed loop). Requests per scenario:
+
+| Scenario        | Connections | wrk threads | Paths                                           |
+| --------------- | ----------- | ----------- | ----------------------------------------------- |
+| `hello`         | 64          | 2           | `/hello`                                        |
+| `json`          | 64          | 2           | `/json/:seed`, seed drawn from 1 to 1,000,000   |
+| `slow_upstream` | 1,000       | 2           | `/slow/:id`, id drawn from 1 to 1,000,000       |
+| `routes_10k`    | 64          | 2           | four levels, prefix a to j, values 1 to 999,999 |
+
+Each wrk thread has its own fixed seed, so two runs ask for the same paths.
+
+The document holds the requests, bytes and requests per second; the latency
+minimum, mean, standard deviation, maximum and the 50th, 90th, 99th and 99.9th
+percentiles in microseconds; and the wrk error counters (`connect`, `read`,
+`write`, `status`, `timeout`). `clean` is true only when every counter is zero
+and at least one request was answered. `status` counts any answer that is not
+`200`. The command exits with status 1 if wrk fails.
+
+What this does not tell you:
+
+- **Coordinated omission.** In a closed loop a slow answer delays the next
+  request, so a stall hides the requests that would have been sent during it.
+  wrk reports latency as it saw it, not corrected. Read the percentiles as the
+  latency under this load, not as what a user with a fixed arrival rate would see.
+- **Short runs.** If the duration is not much longer than the slowest answer,
+  the slowest requests are still waiting when wrk stops and are not counted.
+- **Shared CPUs.** wrk, the upstream and the application compete for the CPUs
+  unless they are pinned. Pin them on a machine with enough cores.
+- **Bodies.** wrk counts answers by status code. The check verifies bodies
+  once, before the load, not during it.
+- **Threads decide `slow_upstream`.** With 5 threads Puma can hold only 5 of the
+  1,000 waiting requests, so it can answer about 25 a second against a 200 ms
+  upstream, and a fiber server answers thousands. That is the property the
+  scenario shows, and it depends on the thread count. The setting used for a
+  published result will be stated with it.
+
+## Run everything
+
+`bench/bin/run` starts the upstream, then for every application and scenario a
+new application process, checks it, warms it up, measures it and stops it:
+
+```sh
+ruby bench/bin/run --runs 3 --duration 30 --warmup 10 \
+  --app-cpus 0 --load-cpus 1 --upstream-cpus 2
+ruby bench/bin/run roda rage --scenarios hello,json --runs 1 --duration 5 --warmup 2
+```
+
+Options: `--runs`, `--duration`, `--warmup`, `--timeout`, `--scenarios`,
+`--workers`, `--threads`, `--app-cpus`, `--load-cpus`, `--upstream-cpus` and
+`--output` (default `bench/results/<UTC date>`). Names of applications select
+only those. The measurements go round all applications before they start
+again, so that a machine that drifts does not favour one. An application that
+does not pass the check, or whose measurement fails, is recorded with an
+`error` and not measured again for that scenario. The exit status is 1 if any
+failed. Resident memory is read from `/proc` for the application and its child
+processes right after the measurement.
+
+The output directory holds `results.json`, rewritten after every measurement,
+and `logs/` with the output of every process. `results.json` holds the
+environment (date, commit, Ruby, wrk, kernel, CPU model and count, memory,
+whether it ran in a container), the settings, the locked version of every gem
+of each application (from its `Gemfile.lock`) and one entry per measurement.
+`bench/results/` is not tracked by git.
+
+## Docker
+
+`bench/docker/` builds an image with Ruby 4.0.10, wrk 4.2.0 and the gems of the
+four applications. The arguments after `bench` are the options of `bin/run`:
+
+```sh
+BENCH_COMMIT=$(git rev-parse HEAD) docker compose -f bench/docker/compose.yml \
+  run --rm bench --runs 3 --app-cpus 0 --load-cpus 1 --upstream-cpus 2
+```
+
+Results are written to `bench/results/` on the host. The image has no `.git`
+directory, hence `BENCH_COMMIT`. The container runs everything on loopback, so
+no network is measured, and its CPU pinning is that of the host's CPU numbers.
+The base image is pinned by tag and not by digest.
+
+The files were checked with `docker compose config`. The image build and a run
+inside the container were **not** executed by their author, who had no Docker
+daemon; run one before relying on them.
+
 ## What the upstream can hold
 
-One Ruby thread serves every connection. On a 2-core cloud virtual machine
-(Intel Xeon at 2.30 GHz, Ruby 4.0), with the load generator on the same machine
-and persistent connections:
+One Ruby thread serves every connection. Measured with wrk, persistent
+connections, 8 seconds, on a 2-vCPU cloud machine (Intel Xeon at 2.10 GHz,
+Ruby 4.0), with the upstream on one CPU and wrk on the other:
 
 | Requests waiting at once | Answers per second | Median latency | 99th percentile |
 | ------------------------ | ------------------ | -------------- | --------------- |
-| 100                      | 500                | 201 ms         | 207 ms          |
-| 1,000                    | 5,003              | 203 ms         | 207 ms          |
-| 2,000                    | 9,874              | 205 ms         | 209 ms          |
-| 10,000                   | 43,728             | 229 ms         | 246 ms          |
+| 100                      | about 485          | 201 ms         | not kept        |
+| 1,000                    | about 4,800        | 203 ms         | 211 to 217 ms   |
+| 2,000                    | about 9,450        | not kept       | about 215 ms    |
+| 10,000                   | about 41,500       | 226 ms         | 310 to 330 ms   |
 
-Above about 1,000 waiting requests, the upstream itself starts to add latency,
-which a result must not blame on the application. These figures come from one
-short run on one machine, made with a throwaway script that is not in this
-repository. Measure again with the load generator before relying on them.
+Opening a new connection for each request gave nearly the same figures. Above
+about 1,000 waiting requests the upstream itself starts to add latency, which a
+result must not blame on the application. These are a few short runs on one
+machine, so they are orders of magnitude: measure again on the machine you use.

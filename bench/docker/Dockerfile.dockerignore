@@ -1,0 +1,3 @@
+# Local results and lock files stay out of the image.
+bench/results
+**/Gemfile.lock

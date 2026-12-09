@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Loads a running application with wrk and prints the result as JSON.
+# Usage: ruby bench/bin/load URL SCENARIO [options]
+# The application must already pass bench/bin/check for that scenario.
+
+require "json"
+require "optparse"
+require_relative "../lib/bench/load"
+
+options = { duration: 30, warmup: 10, timeout: 10, cpus: nil }
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: ruby bench/bin/load URL SCENARIO [options]\n" \
+                "scenarios: #{Bench::PROFILES.keys.join(", ")}"
+  opts.on("--duration SECONDS", Integer, "measured time (default 30)") { |value| options[:duration] = value }
+  opts.on("--warmup SECONDS", Integer, "discarded time before it (default 10)") { |value| options[:warmup] = value }
+  opts.on("--timeout SECONDS", Integer, "wrk request timeout (default 10)") { |value| options[:timeout] = value }
+  opts.on("--cpus LIST", "pin wrk to these CPUs, as taskset -c writes them") { |value| options[:cpus] = value }
+end
+url, scenario = parser.parse(ARGV)
+abort parser.help unless url&.match?(%r{\Ahttps?://}) && Bench::PROFILES.key?(scenario)
+
+begin
+  puts JSON.pretty_generate(Bench::Load.new(**options).measure(url, scenario))
+rescue Bench::Error => e
+  abort e.message
+end

@@ -18,6 +18,13 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   (API only), Rage 1.29.1, Roda 3.110.0 and Hanami 3.0.3, each with a pinned
   `Gemfile`. `bench/bin/serve` runs one in production mode and
   `bench/bin/conform` checks all of them against the scenarios.
+- A load generator and a runner for the benchmark harness: `bench/load/load.lua`
+  for wrk, `bench/bin/load` to measure one running application, and
+  `bench/bin/run`, which measures every application and scenario with a fresh
+  process, a check and a warm-up, and writes `results.json`.
+- A Docker image and Compose file in `bench/docker/` with Ruby, wrk and the
+  gems of the four applications. They have been validated with
+  `docker compose config` only.
 - The `bench` commit scope in `CONTRIBUTING.md`.
 
 ## [0.0.3] - 2026-12-04
