@@ -212,6 +212,46 @@ The files were checked with `docker compose config`. The image build and a run
 inside the container were **not** executed by their author, who had no Docker
 daemon; run one before relying on them.
 
+## Report page
+
+`bench/bin/report` renders results as one static HTML page:
+
+```sh
+ruby bench/bin/report bench/results/20261209T012345Z            # a run, writes bench/results/report.html
+ruby bench/bin/report bench/results                            # every run in that directory
+ruby bench/bin/report --output page.html results/*.json         # several runs
+```
+
+An argument is a `results.json`, or a directory, in which case every `*.json`
+file of it and the `results.json` of each of its subdirectories are read
+(`index.json` is skipped), so `bench/results` gives the history of your local
+runs. The newest document, by
+`environment.date`, is the report. With two or more documents the page adds a
+History section, one table per scenario with the median requests per second of
+each run. A run made on another CPU model or CPU count than the newest one is
+marked with a dagger, because it cannot be compared.
+
+For each scenario the page lists the applications by median requests per second
+with the range over the runs, the median 99th percentile latency and the median
+resident memory. It then states the machine (CPU, memory, kernel, container,
+Ruby, wrk), the load (workers, threads, YJIT, CPU pinning, measured and warm-up
+seconds, connections), the locked versions of the gems and the limits of the
+method. A fact that the document does not hold is shown as "not recorded".
+Documents written before `warmup_seconds` existed do not state the warm-up.
+
+The page has no script and loads nothing from another site: styles are inline,
+and a Content-Security-Policy forbids anything else. Every value taken from the
+document is escaped. To render the stored history:
+
+```sh
+git fetch origin bench-results
+git worktree add ../bench-results origin/bench-results
+ruby bench/bin/report ../bench-results/results --output history.html
+```
+
+Where the page is published is not decided yet. The nightly run renders its
+own page into the `bench-results` artifact as `report.html`.
+
 ## Nightly run
 
 The `Bench` workflow (`.github/workflows/bench.yml`) builds the Docker image

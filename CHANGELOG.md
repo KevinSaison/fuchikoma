@@ -13,7 +13,7 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - The benchmark harness in `bench/`: four scenarios (hello world, JSON
   response, 200 ms slow upstream and 10,000 routes), the slow upstream they use,
   and `bench/bin/check`, which verifies that an application answers them as
-  specified. It measures nothing yet, and it is not part of the gem.
+  specified. It is not part of the gem.
 - Reference applications for the four scenarios in `bench/apps/`: Rails 8.1.4.1
   (API only), Rage 1.29.1, Roda 3.110.0 and Hanami 3.0.3, each with a pinned
   `Gemfile`. `bench/bin/serve` runs one in production mode and
@@ -29,6 +29,11 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   image and stores `results.json` as a workflow artifact and on the
   `bench-results` branch, with `.github/scripts/store-bench-results.sh` to do
   it. It has not run on GitHub yet.
+- `bench/bin/report`, which renders one or more `results.json` files as a
+  static HTML page with no script: results by scenario, machine, load settings,
+  gem versions, the limits of the method and, from two runs on, a history. The
+  nightly workflow adds the page to its artifact.
+- `warmup_seconds` in every measurement of `results.json`.
 - The `bench` commit scope in `CONTRIBUTING.md`.
 
 ## [0.0.3] - 2026-12-04

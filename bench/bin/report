@@ -1,0 +1,28 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Renders results.json documents as one static HTML page.
+#
+#   ruby bench/bin/report bench/results/20261209T012345Z
+#   ruby bench/bin/report --output report.html results/*.json
+#
+# The newest document is the report, the others make the history table.
+
+require "optparse"
+require_relative "../lib/bench/report"
+
+output = "bench/results/report.html"
+parser = OptionParser.new do |options|
+  options.banner = "Usage: bench/bin/report [--output FILE] RESULTS_JSON_OR_DIRECTORY..."
+  options.on("-o", "--output FILE", "where to write the page (default #{output})") { |value| output = value }
+end
+paths = parser.parse(ARGV)
+abort parser.help if paths.empty?
+
+begin
+  page = Bench::Report.load(paths).html
+rescue Bench::Error => e
+  abort e.message
+end
+File.write(output, page)
+puts "wrote #{output} (#{page.bytesize} bytes)"

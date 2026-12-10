@@ -89,6 +89,7 @@ class BenchLoadTest < Minitest::Test
       result = Bench::Load.new(wrk:, duration: 3, warmup: 1).measure("http://x", "hello")
 
       assert_equal 1000, result["requests"]
+      assert_equal 1, result["warmup_seconds"]
       durations = File.readlines(calls).map { |call| call[/-d\d+s/] }
       assert_equal %w[-d1s -d3s], durations
     end

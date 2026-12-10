@@ -57,7 +57,8 @@ module Bench
 
       execute(command(url, scenario, @warmup)) if @warmup.positive?
       profile = PROFILES.fetch(scenario)
-      self.class.summarize(execute(command(url, scenario, @duration)), scenario:, profile:)
+      result = self.class.summarize(execute(command(url, scenario, @duration)), scenario:, profile:)
+      result.merge("warmup_seconds" => @warmup)
     end
 
     # Turns the BENCH_JSON line of wrk into a Hash with the rate and a verdict.
