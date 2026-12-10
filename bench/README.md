@@ -4,10 +4,11 @@ The harness that compares web frameworks. It is a development tool and is not
 part of the gem. It needs Ruby 3.4 or later, [wrk](https://github.com/wg/wrk)
 4.2.0 and Linux. The reference applications need Bundler as well.
 
-**It has produced no published result yet.** It defines what each application
-must do, checks that it does it, starts each one and loads it. The nightly run,
-the report page and the full methodology come in the next commits. Figures
-measured on a development machine, such as the ones below, are for checking the
+**It has produced no published report yet.** It defines what each application
+must do, checks that it does it, starts each one, loads it, runs every night and
+renders a page. How it measures, the rules a published report must follow and how
+to reproduce one are in [METHODOLOGY.md](METHODOLOGY.md). Figures measured on a
+development machine, such as the upstream capacity below, are for checking the
 harness, not for comparing frameworks.
 
 ## Scenarios
@@ -30,9 +31,9 @@ nineteen have the ids 6 to 24. `active` is true for even ids.
 **`slow_upstream`.** The application reads the upstream address from the
 `UPSTREAM_URL` environment variable, calls `GET /delay/:id` there for every
 request and returns the JSON it received, `{"id": ":id", "serial": n}`. The
-upstream waits 200 ms and gives each answer a new serial. Whether applications
-reuse their connections to the upstream, and with what pool size, is not settled
-yet. It must be before any result is published.
+upstream waits 200 ms and gives each answer a new serial. Every application opens
+a new connection for each call and none uses a pool: see
+[METHODOLOGY.md](METHODOLOGY.md) for why, and for what that does not measure.
 
 **`routes_10k`.** The route shape of [r10k](https://github.com/jeremyevans/r10k):
 four levels, each with the ten prefixes `a` to `j` followed by a parameter.
@@ -144,8 +145,10 @@ The document holds the requests, bytes and requests per second; the latency
 minimum, mean, standard deviation, maximum and the 50th, 90th, 99th and 99.9th
 percentiles in microseconds; and the wrk error counters (`connect`, `read`,
 `write`, `status`, `timeout`). `clean` is true only when every counter is zero
-and at least one request was answered. `status` counts any answer that is not
-`200`. The command exits with status 1 if wrk fails.
+and at least one request was answered. `status` counts the answers with a status
+of 400 or more, which is how wrk counts them: a `3xx` is not counted, and the
+check, which runs first, is what verifies that the answers are `200`. The command
+exits with status 1 if wrk fails.
 
 What this does not tell you:
 

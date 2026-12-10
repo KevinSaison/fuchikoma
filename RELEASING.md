@@ -239,7 +239,7 @@ Copy this checklist into the release pull request.
 
 - [ ] Changelog written, with a dated section for the version
 - [ ] `DEPENDENCIES.md` matches the gemspec and the count is below 15
-- [ ] Benchmarks re-run and published (once the benchmark harness exists)
+- [ ] Benchmarks re-run and the report published, following `bench/METHODOLOGY.md`
 - [ ] Security checklist ticked
 - [ ] Upgrade notes tested on the previous example app (once example apps exist)
 - [ ] Roadmap checkboxes ticked for the commits this release delivers

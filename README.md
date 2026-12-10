@@ -84,7 +84,8 @@ passed before the next phase starts.
 | Release 1.0 | 0.6.x to 1.0.0 | AI agents and MCP, islands, upgrade tool, deployment, performance and API freeze |
 
 Claims about speed will be backed by published, reproducible benchmarks, and
-the benchmark harness is built before the framework itself. The detailed
+the benchmark harness is built before the framework itself; its
+[methodology](bench/METHODOLOGY.md) is public. The detailed
 release-by-release roadmap will be published in this repository.
 
 ## Contributing

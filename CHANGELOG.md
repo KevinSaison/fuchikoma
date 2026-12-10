@@ -34,6 +34,9 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   gem versions, the limits of the method and, from two runs on, a history. The
   nightly workflow adds the page to its artifact.
 - `warmup_seconds` in every measurement of `results.json`.
+- `bench/METHODOLOGY.md`: how a measurement is made, the warm-up rules, what a
+  published report must contain and may claim, how to reproduce a run with or
+  without Docker, and the known limits. The release checklist refers to it.
 - The `bench` commit scope in `CONTRIBUTING.md`.
 
 ## [0.0.3] - 2026-12-04
