@@ -68,7 +68,8 @@ class BenchServersTest < Minitest::Test
   def test_the_whole_group_is_stopped
     port = free_port
     log = Tempfile.new("group")
-    script = "#{OPEN}; child = spawn('sleep 60'); puts child; $stdout.flush; sleep"
+    # The pid is written before the port opens: the port is what the run waits for.
+    script = "child = spawn('sleep 60'); puts child; $stdout.flush; #{OPEN}; sleep"
     child = Bench::Servers.run(port, { "PORT" => port.to_s }, [RbConfig.ruby, "-e", script], log: log.path) do
       Integer(File.read(log.path)[/\d+/])
     end
