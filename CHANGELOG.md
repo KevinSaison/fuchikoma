@@ -8,6 +8,12 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-10
+
+Benchmark harness. There is still no framework code: this release adds the
+tools that will measure it, and the rules that a published comparison has to
+follow. The harness is not part of the gem, which changes only in its version.
+
 ### Added
 
 - The benchmark harness in `bench/`: four scenarios (hello world, JSON
@@ -38,6 +44,29 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   published report must contain and may claim, how to reproduce a run with or
   without Docker, and the known limits. The release checklist refers to it.
 - The `bench` commit scope in `CONTRIBUTING.md`.
+
+### Changed
+
+- `RELEASING.md` explains more clearly how to verify the release artifacts
+  (contributed by NginxL, #11) and gives corrected steps to rebuild a published
+  gem byte for byte (contributed by michaelraeber, #16).
+- `bench/README.md` no longer lists the upstream connection policy as open:
+  every application opens a new connection for each call, and none uses a pool.
+
+### Fixed
+
+- The description of wrk's `status` counter in `bench/README.md`: wrk counts the
+  answers with a status of 400 or more, not every answer that is not `200`.
+
+### Notes
+
+- The harness has been run only on development machines and on shared
+  GitHub-hosted runners, whose figures are not a comparison. A public report
+  made on a machine whose hardware is stated, following `bench/METHODOLOGY.md`,
+  is published separately from this release. Until it exists, nothing in this
+  repository claims that one framework is faster than another.
+- The release checklist now asks for the benchmarks to be re-run and the report
+  published according to `bench/METHODOLOGY.md`.
 
 ## [0.0.3] - 2026-12-04
 
@@ -122,7 +151,8 @@ First release: the repository skeleton. There is no framework code yet.
 - Issue templates, a pull request template and `CODEOWNERS`.
 - A README with the vision, a status banner and the non-goals.
 
-[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/KevinSaison/fuchikoma/releases/tag/v0.0.1

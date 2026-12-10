@@ -8,9 +8,10 @@
 boundaries, secure-by-default data access and first-class agent support.**
 
 > [!WARNING]
-> **Status: pre-alpha, version 0.0.3. There is no framework code yet.**
-> The repository currently holds an empty gem, the project's governance and
-> its continuous integration. Nothing here is usable for an application, and
+> **Status: pre-alpha, version 0.0.4. There is no framework code yet.**
+> The repository currently holds an empty gem, the project's governance, its
+> continuous integration and a benchmark harness that is not part of the gem.
+> Nothing here is usable for an application, and
 > nothing is stable. The name "Fuchikoma" is a working name and may change
 > before 1.0. Follow the progress, join the discussion, and see
 > [Contributing](#contributing) if you want to help build it.
