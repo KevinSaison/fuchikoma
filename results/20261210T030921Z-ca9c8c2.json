@@ -1,0 +1,1606 @@
+{
+  "schema": 1,
+  "environment": {
+    "date": "2026-12-10T03:09:21Z",
+    "commit": "ca9c8c27673d99aad0e57eb8b4e36fbeb12793d8",
+    "ruby": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux]",
+    "wrk": "wrk 4.2.0 [epoll] Copyright (C) 2012 Will Glozer",
+    "kernel": "linux",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "cpu_count": 4,
+    "memory_kb": 16366632,
+    "container": true
+  },
+  "settings": {
+    "scenarios": [
+      "hello",
+      "json",
+      "slow_upstream",
+      "routes_10k"
+    ],
+    "workers": 1,
+    "threads": 5,
+    "cpus": {
+      "app": "0",
+      "load": "1",
+      "upstream": "2"
+    },
+    "profiles": {
+      "hello": {
+        "connections": 64,
+        "threads": 2
+      },
+      "json": {
+        "connections": 64,
+        "threads": 2
+      },
+      "slow_upstream": {
+        "connections": 1000,
+        "threads": 2
+      },
+      "routes_10k": {
+        "connections": 64,
+        "threads": 2
+      }
+    },
+    "yjit": true
+  },
+  "gems": {
+    "rails": {
+      "actionpack": "8.1.4.1",
+      "actionview": "8.1.4.1",
+      "activesupport": "8.1.4.1",
+      "base64": "0.3.0",
+      "bigdecimal": "4.1.3",
+      "builder": "3.3.0",
+      "concurrent-ruby": "1.3.8",
+      "connection_pool": "3.0.3",
+      "crass": "1.0.9",
+      "drb": "2.3.0",
+      "erb": "6.0.7",
+      "erubi": "1.13.1",
+      "i18n": "1.15.2",
+      "io-console": "0.9.5",
+      "irb": "1.19.0",
+      "json": "3.2.0",
+      "logger": "1.7.0",
+      "loofah": "2.25.3",
+      "minitest": "6.1.0",
+      "nio4r": "2.7.5",
+      "nokogiri": "1.19.7-x86_64-linux-musl",
+      "pp": "0.6.4",
+      "prettyprint": "0.2.1",
+      "prism": "2.2.0-x86_64-linux-musl",
+      "puma": "8.1.4",
+      "racc": "1.8.1",
+      "rack": "3.2.9",
+      "rack-session": "2.1.2",
+      "rack-test": "2.3.0",
+      "rackup": "2.3.1",
+      "rails-dom-testing": "2.3.0",
+      "rails-html-sanitizer": "1.7.2",
+      "railties": "8.1.4.1",
+      "rake": "13.4.2",
+      "rbs": "4.2.0",
+      "rdoc": "8.1.0",
+      "reline": "0.7.0",
+      "securerandom": "0.4.1",
+      "thor": "1.5.0",
+      "tsort": "0.2.0",
+      "tzinfo": "2.0.6",
+      "uri": "1.1.2",
+      "useragent": "0.16.11",
+      "zeitwerk": "2.8.3"
+    },
+    "rage": {
+      "erb": "6.0.7",
+      "io-console": "0.9.5",
+      "irb": "1.19.0",
+      "logger": "1.7.0",
+      "pp": "0.6.4",
+      "prettyprint": "0.2.1",
+      "prism": "2.2.0-x86_64-linux-musl",
+      "rack": "3.2.9",
+      "rack-test": "2.3.0",
+      "rage-iodine": "6.5.0",
+      "rage-rb": "1.29.1",
+      "rake": "13.4.2",
+      "rbs": "4.2.0",
+      "rdoc": "8.1.0",
+      "reline": "0.7.0",
+      "thor": "1.5.0",
+      "tsort": "0.2.0",
+      "zeitwerk": "2.8.3"
+    },
+    "roda": {
+      "nio4r": "2.7.5",
+      "puma": "8.1.4",
+      "rack": "3.2.9",
+      "roda": "3.110.0"
+    },
+    "hanami": {
+      "base64": "0.3.0",
+      "bigdecimal": "4.1.3",
+      "concurrent-ruby": "1.3.8",
+      "csv": "3.3.7",
+      "dry-auto_inject": "1.2.2",
+      "dry-cli": "1.4.1",
+      "dry-configurable": "1.4.0",
+      "dry-core": "1.2.0",
+      "dry-events": "1.1.0",
+      "dry-files": "1.2.0",
+      "dry-inflector": "1.3.1",
+      "dry-logger": "1.3.1",
+      "dry-monitor": "1.0.1",
+      "dry-system": "1.3.0",
+      "dry-transformer": "1.1.0",
+      "erb": "6.0.7",
+      "hanami": "3.0.3",
+      "hanami-action": "3.0.3",
+      "hanami-cli": "3.0.0",
+      "hanami-router": "3.0.1",
+      "hanami-utils": "3.0.1",
+      "io-console": "0.9.5",
+      "irb": "1.19.0",
+      "json": "3.2.0",
+      "logger": "1.7.0",
+      "mustermann": "3.1.1",
+      "nio4r": "2.7.5",
+      "pp": "0.6.4",
+      "prettyprint": "0.2.1",
+      "prism": "2.2.0-x86_64-linux-musl",
+      "puma": "8.1.4",
+      "rack": "3.2.9",
+      "rack-session": "2.1.2",
+      "rackup": "2.3.1",
+      "rake": "13.4.2",
+      "rbs": "4.2.0",
+      "rdoc": "8.1.0",
+      "reline": "0.7.0",
+      "tsort": "0.2.0",
+      "zeitwerk": "2.8.3"
+    }
+  },
+  "results": [
+    {
+      "app": "rails",
+      "scenario": "hello",
+      "run": 1,
+      "seconds": 30.013,
+      "requests": 108410,
+      "bytes": 50737096,
+      "requests_per_second": 3612.1,
+      "latency_us": {
+        "min": 253,
+        "mean": 17728.5,
+        "stdev": 5224.3,
+        "max": 59019,
+        "p50": 17387,
+        "p90": 24262,
+        "p99": 32884,
+        "p999": 43303
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 119568
+    },
+    {
+      "app": "rails",
+      "scenario": "json",
+      "run": 1,
+      "seconds": 30.007,
+      "requests": 90900,
+      "bytes": 174272608,
+      "requests_per_second": 3029.3,
+      "latency_us": {
+        "min": 303,
+        "mean": 21225.6,
+        "stdev": 7021.9,
+        "max": 75700,
+        "p50": 20106,
+        "p90": 29299,
+        "p99": 46993,
+        "p999": 57645
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 136200
+    },
+    {
+      "app": "rails",
+      "scenario": "slow_upstream",
+      "run": 1,
+      "seconds": 30.024,
+      "requests": 740,
+      "bytes": 361776,
+      "requests_per_second": 24.6,
+      "latency_us": {
+        "min": 221081,
+        "mean": 5062523.9,
+        "stdev": 2858354.1,
+        "max": 9904534,
+        "p50": 5062380,
+        "p90": 9095021,
+        "p99": 9901149,
+        "p999": 9904534
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 495
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 147332
+    },
+    {
+      "app": "rails",
+      "scenario": "routes_10k",
+      "run": 1,
+      "seconds": 30.014,
+      "requests": 95984,
+      "bytes": 46702918,
+      "requests_per_second": 3198.0,
+      "latency_us": {
+        "min": 290,
+        "mean": 20019.4,
+        "stdev": 5537.4,
+        "max": 75670,
+        "p50": 19516,
+        "p90": 26771,
+        "p99": 36930,
+        "p999": 48342
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 352264
+    },
+    {
+      "app": "rage",
+      "scenario": "hello",
+      "run": 1,
+      "seconds": 30.013,
+      "requests": 471542,
+      "bytes": 70731300,
+      "requests_per_second": 15711.5,
+      "latency_us": {
+        "min": 468,
+        "mean": 4067.9,
+        "stdev": 142.3,
+        "max": 8902,
+        "p50": 4025,
+        "p90": 4213,
+        "p99": 4503,
+        "p999": 4666
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 72820
+    },
+    {
+      "app": "rage",
+      "scenario": "json",
+      "run": 1,
+      "seconds": 30.014,
+      "requests": 336098,
+      "bytes": 537521672,
+      "requests_per_second": 11198.0,
+      "latency_us": {
+        "min": 592,
+        "mean": 5704.7,
+        "stdev": 214.8,
+        "max": 13049,
+        "p50": 5675,
+        "p90": 6011,
+        "p99": 6225,
+        "p999": 6463
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 72632
+    },
+    {
+      "app": "rage",
+      "scenario": "slow_upstream",
+      "run": 1,
+      "seconds": 30.007,
+      "requests": 94847,
+      "bytes": 16424748,
+      "requests_per_second": 3160.8,
+      "latency_us": {
+        "min": 258421,
+        "mean": 313711.6,
+        "stdev": 31509.9,
+        "max": 1012826,
+        "p50": 313715,
+        "p90": 342025,
+        "p99": 375450,
+        "p999": 640125
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 166268
+    },
+    {
+      "app": "rage",
+      "scenario": "routes_10k",
+      "run": 1,
+      "seconds": 30.014,
+      "requests": 345408,
+      "bytes": 58220823,
+      "requests_per_second": 11508.0,
+      "latency_us": {
+        "min": 717,
+        "mean": 5549.9,
+        "stdev": 400.6,
+        "max": 15019,
+        "p50": 5457,
+        "p90": 5840,
+        "p99": 7359,
+        "p999": 8423
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 237704
+    },
+    {
+      "app": "roda",
+      "scenario": "hello",
+      "run": 1,
+      "seconds": 30.021,
+      "requests": 342737,
+      "bytes": 26739566,
+      "requests_per_second": 11416.8,
+      "latency_us": {
+        "min": 90,
+        "mean": 5601.9,
+        "stdev": 1564.9,
+        "max": 26528,
+        "p50": 5591,
+        "p90": 7586,
+        "p99": 9190,
+        "p999": 12331
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 125916
+    },
+    {
+      "app": "roda",
+      "scenario": "json",
+      "run": 1,
+      "seconds": 30.006,
+      "requests": 254147,
+      "bytes": 388165244,
+      "requests_per_second": 8470.0,
+      "latency_us": {
+        "min": 113,
+        "mean": 7550.0,
+        "stdev": 2132.7,
+        "max": 29156,
+        "p50": 7556,
+        "p90": 10183,
+        "p99": 12225,
+        "p999": 17140
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 83228
+    },
+    {
+      "app": "roda",
+      "scenario": "slow_upstream",
+      "run": 1,
+      "seconds": 30.028,
+      "requests": 740,
+      "bytes": 75397,
+      "requests_per_second": 24.6,
+      "latency_us": {
+        "min": 254611,
+        "mean": 5089446.3,
+        "stdev": 2854593.9,
+        "max": 9923717,
+        "p50": 5090106,
+        "p90": 9116261,
+        "p99": 9922175,
+        "p999": 9923717
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 495
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 98536
+    },
+    {
+      "app": "roda",
+      "scenario": "routes_10k",
+      "run": 1,
+      "seconds": 30.013,
+      "requests": 286220,
+      "bytes": 27641188,
+      "requests_per_second": 9536.4,
+      "latency_us": {
+        "min": 103,
+        "mean": 6702.9,
+        "stdev": 1841.4,
+        "max": 23255,
+        "p50": 6709,
+        "p90": 8958,
+        "p99": 10834,
+        "p999": 15037
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 126572
+    },
+    {
+      "app": "hanami",
+      "scenario": "hello",
+      "run": 1,
+      "seconds": 30.006,
+      "requests": 229799,
+      "bytes": 109158173,
+      "requests_per_second": 7658.5,
+      "latency_us": {
+        "min": 130,
+        "mean": 8354.4,
+        "stdev": 2464.5,
+        "max": 26285,
+        "p50": 8365,
+        "p90": 11470,
+        "p99": 13636,
+        "p999": 18459
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 93836
+    },
+    {
+      "app": "hanami",
+      "scenario": "json",
+      "run": 1,
+      "seconds": 30.012,
+      "requests": 176688,
+      "bytes": 339996548,
+      "requests_per_second": 5887.3,
+      "latency_us": {
+        "min": 156,
+        "mean": 10967.7,
+        "stdev": 4381.3,
+        "max": 59264,
+        "p50": 10672,
+        "p90": 15846,
+        "p99": 24265,
+        "p999": 42995
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 141540
+    },
+    {
+      "app": "hanami",
+      "scenario": "slow_upstream",
+      "run": 1,
+      "seconds": 30.022,
+      "requests": 735,
+      "bytes": 366682,
+      "requests_per_second": 24.5,
+      "latency_us": {
+        "min": 316796,
+        "mean": 5156783.4,
+        "stdev": 2857256.5,
+        "max": 9996112,
+        "p50": 5158235,
+        "p90": 9187834,
+        "p99": 9994866,
+        "p999": 9996112
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 490
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 89320
+    },
+    {
+      "app": "hanami",
+      "scenario": "routes_10k",
+      "run": 1,
+      "seconds": 30.008,
+      "requests": 178645,
+      "bytes": 88173741,
+      "requests_per_second": 5953.2,
+      "latency_us": {
+        "min": 154,
+        "mean": 10776.6,
+        "stdev": 3816.7,
+        "max": 49526,
+        "p50": 10651,
+        "p90": 15371,
+        "p99": 21568,
+        "p999": 32857
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 390436
+    },
+    {
+      "app": "rails",
+      "scenario": "hello",
+      "run": 2,
+      "seconds": 30.018,
+      "requests": 107728,
+      "bytes": 50417920,
+      "requests_per_second": 3588.8,
+      "latency_us": {
+        "min": 268,
+        "mean": 17840.0,
+        "stdev": 5248.2,
+        "max": 55795,
+        "p50": 17481,
+        "p90": 24420,
+        "p99": 33014,
+        "p999": 43342
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 116660
+    },
+    {
+      "app": "rails",
+      "scenario": "json",
+      "run": 2,
+      "seconds": 30.011,
+      "requests": 94316,
+      "bytes": 180821232,
+      "requests_per_second": 3142.7,
+      "latency_us": {
+        "min": 365,
+        "mean": 20358.7,
+        "stdev": 5418.0,
+        "max": 64269,
+        "p50": 19961,
+        "p90": 27113,
+        "p99": 36170,
+        "p999": 46125
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 109260
+    },
+    {
+      "app": "rails",
+      "scenario": "slow_upstream",
+      "run": 2,
+      "seconds": 30.026,
+      "requests": 740,
+      "bytes": 364004,
+      "requests_per_second": 24.6,
+      "latency_us": {
+        "min": 203095,
+        "mean": 5045757.0,
+        "stdev": 2867476.2,
+        "max": 9905321,
+        "p50": 5051275,
+        "p90": 9090015,
+        "p99": 9904052,
+        "p999": 9905321
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 495
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 180680
+    },
+    {
+      "app": "rails",
+      "scenario": "routes_10k",
+      "run": 2,
+      "seconds": 30.012,
+      "requests": 94650,
+      "bytes": 46053884,
+      "requests_per_second": 3153.7,
+      "latency_us": {
+        "min": 293,
+        "mean": 20286.7,
+        "stdev": 5486.0,
+        "max": 60977,
+        "p50": 19846,
+        "p90": 27061,
+        "p99": 36554,
+        "p999": 46412
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 348872
+    },
+    {
+      "app": "rage",
+      "scenario": "hello",
+      "run": 2,
+      "seconds": 30.012,
+      "requests": 477983,
+      "bytes": 71697450,
+      "requests_per_second": 15926.6,
+      "latency_us": {
+        "min": 469,
+        "mean": 4013.3,
+        "stdev": 153.1,
+        "max": 8923,
+        "p50": 3964,
+        "p90": 4180,
+        "p99": 4533,
+        "p999": 4731
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 72792
+    },
+    {
+      "app": "rage",
+      "scenario": "json",
+      "run": 2,
+      "seconds": 30.022,
+      "requests": 338166,
+      "bytes": 540829560,
+      "requests_per_second": 11264.1,
+      "latency_us": {
+        "min": 620,
+        "mean": 5670.6,
+        "stdev": 207.2,
+        "max": 13023,
+        "p50": 5652,
+        "p90": 5981,
+        "p99": 6097,
+        "p999": 6255
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 72724
+    },
+    {
+      "app": "rage",
+      "scenario": "slow_upstream",
+      "run": 2,
+      "seconds": 30.094,
+      "requests": 98610,
+      "bytes": 17146951,
+      "requests_per_second": 3276.8,
+      "latency_us": {
+        "min": 211317,
+        "mean": 302644.9,
+        "stdev": 27273.9,
+        "max": 913426,
+        "p50": 302821,
+        "p90": 329109,
+        "p99": 366020,
+        "p999": 510919
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 150420
+    },
+    {
+      "app": "rage",
+      "scenario": "routes_10k",
+      "run": 2,
+      "seconds": 30.016,
+      "requests": 345096,
+      "bytes": 58168246,
+      "requests_per_second": 11497.1,
+      "latency_us": {
+        "min": 746,
+        "mean": 5555.0,
+        "stdev": 324.4,
+        "max": 16201,
+        "p50": 5466,
+        "p90": 5899,
+        "p99": 6743,
+        "p999": 7324
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 228716
+    },
+    {
+      "app": "roda",
+      "scenario": "hello",
+      "run": 2,
+      "seconds": 30.006,
+      "requests": 347509,
+      "bytes": 27111782,
+      "requests_per_second": 11581.2,
+      "latency_us": {
+        "min": 89,
+        "mean": 5524.8,
+        "stdev": 1532.4,
+        "max": 23288,
+        "p50": 5514,
+        "p90": 7473,
+        "p99": 8974,
+        "p999": 12320
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 125988
+    },
+    {
+      "app": "roda",
+      "scenario": "json",
+      "run": 2,
+      "seconds": 30.009,
+      "requests": 254530,
+      "bytes": 388749725,
+      "requests_per_second": 8481.8,
+      "latency_us": {
+        "min": 113,
+        "mean": 7539.3,
+        "stdev": 2163.9,
+        "max": 27867,
+        "p50": 7538,
+        "p90": 10198,
+        "p99": 12467,
+        "p999": 17185
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 87700
+    },
+    {
+      "app": "roda",
+      "scenario": "slow_upstream",
+      "run": 2,
+      "seconds": 30.022,
+      "requests": 740,
+      "bytes": 75397,
+      "requests_per_second": 24.6,
+      "latency_us": {
+        "min": 249571,
+        "mean": 5087815.8,
+        "stdev": 2856465.8,
+        "max": 9923546,
+        "p50": 5090647,
+        "p90": 9118310,
+        "p99": 9922763,
+        "p999": 9923546
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 495
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 103820
+    },
+    {
+      "app": "roda",
+      "scenario": "routes_10k",
+      "run": 2,
+      "seconds": 30.007,
+      "requests": 286997,
+      "bytes": 27716194,
+      "requests_per_second": 9564.2,
+      "latency_us": {
+        "min": 101,
+        "mean": 6684.5,
+        "stdev": 1840.1,
+        "max": 24129,
+        "p50": 6685,
+        "p90": 8929,
+        "p99": 10823,
+        "p999": 15198
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 126580
+    },
+    {
+      "app": "hanami",
+      "scenario": "hello",
+      "run": 2,
+      "seconds": 30.1,
+      "requests": 225787,
+      "bytes": 107252473,
+      "requests_per_second": 7501.3,
+      "latency_us": {
+        "min": 130,
+        "mean": 8534.9,
+        "stdev": 2696.7,
+        "max": 35172,
+        "p50": 8491,
+        "p90": 11707,
+        "p99": 15933,
+        "p999": 23080
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 101952
+    },
+    {
+      "app": "hanami",
+      "scenario": "json",
+      "run": 2,
+      "seconds": 30.009,
+      "requests": 174325,
+      "bytes": 335448355,
+      "requests_per_second": 5809.1,
+      "latency_us": {
+        "min": 156,
+        "mean": 11094.8,
+        "stdev": 4283.1,
+        "max": 51012,
+        "p50": 10816,
+        "p90": 15990,
+        "p99": 24575,
+        "p999": 37309
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 130620
+    },
+    {
+      "app": "hanami",
+      "scenario": "slow_upstream",
+      "run": 2,
+      "seconds": 30.018,
+      "requests": 735,
+      "bytes": 366680,
+      "requests_per_second": 24.5,
+      "latency_us": {
+        "min": 290671,
+        "mean": 5127761.6,
+        "stdev": 2857016.8,
+        "max": 9968973,
+        "p50": 5130046,
+        "p90": 9160041,
+        "p99": 9967276,
+        "p999": 9968973
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 490
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 82360
+    },
+    {
+      "app": "hanami",
+      "scenario": "routes_10k",
+      "run": 2,
+      "seconds": 30.009,
+      "requests": 178658,
+      "bytes": 88180155,
+      "requests_per_second": 5953.4,
+      "latency_us": {
+        "min": 155,
+        "mean": 10780.5,
+        "stdev": 3876.0,
+        "max": 48193,
+        "p50": 10642,
+        "p90": 15439,
+        "p99": 21767,
+        "p999": 33768
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 364652
+    },
+    {
+      "app": "rails",
+      "scenario": "hello",
+      "run": 3,
+      "seconds": 30.014,
+      "requests": 108344,
+      "bytes": 50706208,
+      "requests_per_second": 3609.8,
+      "latency_us": {
+        "min": 256,
+        "mean": 17736.5,
+        "stdev": 5123.3,
+        "max": 61139,
+        "p50": 17396,
+        "p90": 24152,
+        "p99": 32666,
+        "p999": 42807
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 120868
+    },
+    {
+      "app": "rails",
+      "scenario": "json",
+      "run": 3,
+      "seconds": 30.012,
+      "requests": 93035,
+      "bytes": 178366008,
+      "requests_per_second": 3099.9,
+      "latency_us": {
+        "min": 316,
+        "mean": 20640.6,
+        "stdev": 5344.6,
+        "max": 61369,
+        "p50": 20272,
+        "p90": 27233,
+        "p99": 36406,
+        "p999": 47629
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 109740
+    },
+    {
+      "app": "rails",
+      "scenario": "slow_upstream",
+      "run": 3,
+      "seconds": 30.024,
+      "requests": 735,
+      "bytes": 361537,
+      "requests_per_second": 24.5,
+      "latency_us": {
+        "min": 238503,
+        "mean": 5091279.1,
+        "stdev": 2865225.0,
+        "max": 9943235,
+        "p50": 5092892,
+        "p90": 9132420,
+        "p99": 9941610,
+        "p999": 9943235
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 490
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 149328
+    },
+    {
+      "app": "rails",
+      "scenario": "routes_10k",
+      "run": 3,
+      "seconds": 30.015,
+      "requests": 95343,
+      "bytes": 46391048,
+      "requests_per_second": 3176.5,
+      "latency_us": {
+        "min": 349,
+        "mean": 20152.2,
+        "stdev": 5651.8,
+        "max": 84014,
+        "p50": 19635,
+        "p90": 27084,
+        "p99": 37310,
+        "p999": 49461
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 353500
+    },
+    {
+      "app": "rage",
+      "scenario": "hello",
+      "run": 3,
+      "seconds": 30.017,
+      "requests": 467989,
+      "bytes": 70198350,
+      "requests_per_second": 15590.6,
+      "latency_us": {
+        "min": 478,
+        "mean": 4099.2,
+        "stdev": 194.6,
+        "max": 9137,
+        "p50": 4041,
+        "p90": 4283,
+        "p99": 4746,
+        "p999": 4870
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 72712
+    },
+    {
+      "app": "rage",
+      "scenario": "json",
+      "run": 3,
+      "seconds": 30.023,
+      "requests": 338835,
+      "bytes": 541899414,
+      "requests_per_second": 11285.9,
+      "latency_us": {
+        "min": 564,
+        "mean": 5659.8,
+        "stdev": 230.9,
+        "max": 13152,
+        "p50": 5625,
+        "p90": 5975,
+        "p99": 6269,
+        "p999": 6492
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 72476
+    },
+    {
+      "app": "rage",
+      "scenario": "slow_upstream",
+      "run": 3,
+      "seconds": 30.1,
+      "requests": 98424,
+      "bytes": 17114601,
+      "requests_per_second": 3269.9,
+      "latency_us": {
+        "min": 207442,
+        "mean": 303543.1,
+        "stdev": 25467.3,
+        "max": 760513,
+        "p50": 304358,
+        "p90": 332332,
+        "p99": 358540,
+        "p999": 468366
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 147712
+    },
+    {
+      "app": "rage",
+      "scenario": "routes_10k",
+      "run": 3,
+      "seconds": 30.014,
+      "requests": 350873,
+      "bytes": 59141953,
+      "requests_per_second": 11690.5,
+      "latency_us": {
+        "min": 730,
+        "mean": 5462.8,
+        "stdev": 298.8,
+        "max": 15120,
+        "p50": 5367,
+        "p90": 5759,
+        "p99": 6642,
+        "p999": 7353
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 229032
+    },
+    {
+      "app": "roda",
+      "scenario": "hello",
+      "run": 3,
+      "seconds": 30.01,
+      "requests": 348640,
+      "bytes": 27200000,
+      "requests_per_second": 11617.5,
+      "latency_us": {
+        "min": 89,
+        "mean": 5506.1,
+        "stdev": 1525.5,
+        "max": 22794,
+        "p50": 5499,
+        "p90": 7458,
+        "p99": 8898,
+        "p999": 12063
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 121488
+    },
+    {
+      "app": "roda",
+      "scenario": "json",
+      "run": 3,
+      "seconds": 30.011,
+      "requests": 259845,
+      "bytes": 396866380,
+      "requests_per_second": 8658.2,
+      "latency_us": {
+        "min": 112,
+        "mean": 7385.5,
+        "stdev": 2092.1,
+        "max": 26788,
+        "p50": 7386,
+        "p90": 9961,
+        "p99": 12069,
+        "p999": 17045
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 84076
+    },
+    {
+      "app": "roda",
+      "scenario": "slow_upstream",
+      "run": 3,
+      "seconds": 30.009,
+      "requests": 740,
+      "bytes": 75396,
+      "requests_per_second": 24.7,
+      "latency_us": {
+        "min": 213476,
+        "mean": 5047705.1,
+        "stdev": 2855450.5,
+        "max": 9882476,
+        "p50": 5049734,
+        "p90": 9077001,
+        "p99": 9881153,
+        "p999": 9882476
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 495
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 115216
+    },
+    {
+      "app": "roda",
+      "scenario": "routes_10k",
+      "run": 3,
+      "seconds": 30.011,
+      "requests": 282766,
+      "bytes": 27307684,
+      "requests_per_second": 9422.0,
+      "latency_us": {
+        "min": 103,
+        "mean": 6784.8,
+        "stdev": 1881.5,
+        "max": 25965,
+        "p50": 6785,
+        "p90": 9061,
+        "p99": 11194,
+        "p999": 15292
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 129104
+    },
+    {
+      "app": "hanami",
+      "scenario": "hello",
+      "run": 3,
+      "seconds": 30.011,
+      "requests": 223261,
+      "bytes": 106052623,
+      "requests_per_second": 7439.2,
+      "latency_us": {
+        "min": 130,
+        "mean": 8631.7,
+        "stdev": 2808.1,
+        "max": 35737,
+        "p50": 8558,
+        "p90": 11826,
+        "p99": 17209,
+        "p999": 25376
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 99004
+    },
+    {
+      "app": "hanami",
+      "scenario": "json",
+      "run": 3,
+      "seconds": 30.016,
+      "requests": 175503,
+      "bytes": 337715633,
+      "requests_per_second": 5847.1,
+      "latency_us": {
+        "min": 154,
+        "mean": 10992.1,
+        "stdev": 4114.4,
+        "max": 50784,
+        "p50": 10777,
+        "p90": 15887,
+        "p99": 22618,
+        "p999": 35965
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 124844
+    },
+    {
+      "app": "hanami",
+      "scenario": "slow_upstream",
+      "run": 3,
+      "seconds": 30.011,
+      "requests": 735,
+      "bytes": 366682,
+      "requests_per_second": 24.5,
+      "latency_us": {
+        "min": 298635,
+        "mean": 5139992.2,
+        "stdev": 2858447.5,
+        "max": 9980115,
+        "p50": 5139669,
+        "p90": 9173399,
+        "p99": 9979176,
+        "p999": 9980115
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 490
+      },
+      "connections": 1000,
+      "threads": 2,
+      "clean": false,
+      "rss_kb": 87044
+    },
+    {
+      "app": "hanami",
+      "scenario": "routes_10k",
+      "run": 3,
+      "seconds": 30.016,
+      "requests": 180355,
+      "bytes": 89017752,
+      "requests_per_second": 6008.6,
+      "latency_us": {
+        "min": 155,
+        "mean": 10679.6,
+        "stdev": 3800.7,
+        "max": 52405,
+        "p50": 10558,
+        "p90": 15205,
+        "p99": 21402,
+        "p999": 33905
+      },
+      "errors": {
+        "connect": 0,
+        "read": 0,
+        "write": 0,
+        "status": 0,
+        "timeout": 0
+      },
+      "connections": 64,
+      "threads": 2,
+      "clean": true,
+      "rss_kb": 371644
+    }
+  ]
+}
