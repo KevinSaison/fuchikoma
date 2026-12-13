@@ -318,7 +318,7 @@ v0.2.3 and the `fuchikoma check` command that runs them in v0.2.4.
 
 | Rule | Reports |
 |------|---------|
-| `scope/raw-access` | Use of the adapter's raw connection or dataset outside repository classes and migrations. |
+| `scope/raw-access` | Use of the adapter's raw connection or dataset outside migrations, including inside a repository class. |
 | `scope/reason` | A call to `Scope.unscoped`, `with_organisation` or `global!` whose `reason:` is missing or is not a String literal. |
 | `scope/construction` | `Scope.new` or `Scope.load` outside the configured files: the resolver, jobs and `test/`. |
 | `scope/retained-repository` | A repository created from a scope and kept in a constant, a class variable or a global. |
@@ -459,7 +459,7 @@ The threats this design addresses, and how:
 | A client sets `organisation_id` in a body | RFC 002 rejects unknown keys, and `Mismatch` catches the rest. |
 | A scope forged from a header or a cookie | `Scope.new` and `load` are for the resolver, jobs and tests, and the check flags them elsewhere. |
 | Using the escape hatch without anyone noticing | A reason, an event at the `warn` level, read-only by default, and a handle tied to a block and a fiber. |
-| Raw SQL that skips the conditions | The check flags raw access outside repositories, and RFC 004 must make raw access visible. |
+| Raw SQL that skips the conditions | The check flags raw access everywhere but in migrations, repositories included, and RFC 004 must make raw access visible. |
 | A foreign key, an upsert or a unique index that crosses tenants | The checks and migrations described under "Repositories". |
 | A repository or a cache kept across requests | Per-request creation, the `scope/retained-repository` rule, and cache keys that include the organisation. |
 | A forged scope inside a job | The job table is trusted storage, and its protection is the application's. |
@@ -570,7 +570,8 @@ run again on the ActiveRecord adapter in v0.8.0.
     whose allow-list is part of the sample, `fuchikoma check` reports each
     violation with its file and line, and nothing else. On the corrected
     application it reports none. The command runs under Bundler on Ruby 3.4 and
-    4.0 without Prism in the gemspec.
+    4.0 without Prism in the gemspec. The `scope/raw-access` violation is inside
+    a repository class.
 13. `Scope.load(scope.to_h)` returns an equal scope. A payload with another
     version, an additional key or a duplicated key raises.
 14. A job enqueued during a request runs with an equal scope, so the same user,
