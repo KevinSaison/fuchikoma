@@ -1,8 +1,7 @@
 # frozen_string_literal: false
 
 # fiber_probe.rb: reproduces the observations of RFC 001.
-# Usage: ruby fiber_probe.rb    (Linux or macOS, Ruby 3.4 or later, no gem needed;
-#                                the flock case needs the `flock` command)
+# Usage: ruby fiber_probe.rb    (Linux or macOS, Ruby 3.4 or later, no gem needed)
 #
 # A minimal IO.select scheduler runs one operation in a fiber while a second
 # fiber wakes every 10 ms. If the second fiber keeps ticking, the operation
@@ -17,6 +16,7 @@ require "openssl"
 require "zlib"
 require "fiddle"
 require "tmpdir"
+require "rbconfig"
 
 class Probe
   def initialize
@@ -147,6 +147,23 @@ def busy(seconds)
   nil while Process.clock_gettime(clock) < stop
 end
 
+# Starts a process that holds an exclusive lock on the file, and returns only once
+# it has the lock: a fixed delay would not show that the lock is taken.
+def hold_lock(path, seconds)
+  script = <<~RUBY
+    File.open(ARGV[0]) do |file|
+      file.flock(File::LOCK_EX)
+      $stdout.puts("locked")
+      $stdout.flush
+      sleep Float(ARGV[1])
+    end
+  RUBY
+  holder = IO.popen([RbConfig.ruby, "-e", script, path, seconds.to_s])
+  raise "the lock holder did not take the lock" unless holder.gets == "locked\n"
+
+  holder
+end
+
 usleep = Fiddle::Function.new(Fiddle.dlopen(nil)["usleep"], [Fiddle::TYPE_INT], Fiddle::TYPE_INT)
 
 puts RUBY_DESCRIPTION
@@ -190,12 +207,11 @@ probe("Queue#pop fed by a thread") do
 end
 probe("Thread#join") { Thread.new { sleep 0.2 }.join }
 lockfile = Tempfile.new
-holder = Process.spawn("flock", lockfile.path, "sleep", "0.3")
-sleep 0.1
+holder = hold_lock(lockfile.path, 0.2)
 probe("File#flock held by another process") do
   File.open(lockfile.path) { |handle| handle.flock(File::LOCK_EX) }
 end
-Process.wait(holder)
+holder.close
 probe("Timeout.timeout(0.1) around sleep") { Timeout.timeout(0.1) { sleep 1 } }
 probe("Timeout.timeout(0.05) around a Ruby loop") { Timeout.timeout(0.05) { busy(0.2) } }
 probe("Ruby loop") { busy(0.2) }
@@ -223,12 +239,11 @@ probe("Ruby loop split with sleep(0)") do
     sleep(0)
   end
 end
-holder = Process.spawn("flock", lockfile.path, "sleep", "0.3")
-sleep 0.1
+holder = hold_lock(lockfile.path, 0.2)
 probe("File#flock in a thread, awaited") do
   Thread.new { File.open(lockfile.path) { |handle| handle.flock(File::LOCK_EX) } }.value
 end
-Process.wait(holder)
+holder.close
 class NoTimeoutHookProbe < Probe
   undef_method :timeout_after
 end

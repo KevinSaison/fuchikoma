@@ -8,6 +8,13 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Fixed
+
+- The RFC 001 probe starts its own lock holder and waits until the lock is
+  taken before it measures `File#flock`. It no longer needs the `flock`
+  command. With a fixed delay, a holder that started slowly made the row read
+  0.00 s. Reported by @michaelraeber in #12.
+
 ## [0.0.4] - 2026-12-10
 
 Benchmark harness. There is still no framework code: this release adds the
