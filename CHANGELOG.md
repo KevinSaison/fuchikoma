@@ -13,6 +13,9 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - A development image and a dev container in `.devcontainer/`, documented in
   CONTRIBUTING.md. A CI job builds the image, then runs `bin/setup` and the
   whole suite in it with a limit of 10 minutes.
+- Architecture decision records in `docs/adr/`, with ADR 001 for the Ruby
+  version policy and a test that keeps the files naming a Ruby version in
+  agreement.
 
 ### Fixed
 

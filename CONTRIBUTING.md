@@ -122,6 +122,11 @@ change of governance) go through a public RFC with a fixed comment period.
 and how the 14-day comment period is counted. If you are unsure whether your
 idea needs an RFC, open an issue and ask.
 
+### Architecture decision records
+
+Smaller architectural decisions are recorded in [`docs/adr/`](docs/adr/README.md),
+starting with the [Ruby version policy](docs/adr/001-ruby-version-policy.md).
+
 ## Developer Certificate of Origin
 
 Fuchikoma uses the Developer Certificate of Origin (DCO) instead of a contributor
