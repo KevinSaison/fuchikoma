@@ -100,7 +100,8 @@ benchmarks, bug reports and reviews.
   RFC process works and how to become a committer or maintainer.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every project space.
 
-To set up a development environment you need Ruby 3.4 or later:
+A [dev container](CONTRIBUTING.md#in-a-development-container) is provided.
+To use your own Ruby instead, you need version 3.4 or later:
 
 ```sh
 git clone https://github.com/KevinSaison/fuchikoma.git

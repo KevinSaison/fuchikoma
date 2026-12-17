@@ -1,0 +1,2 @@
+# Scripts run inside Linux containers, so every checkout uses LF line endings.
+* text=auto eol=lf

@@ -1,0 +1,8 @@
+{
+  "name": "Fuchikoma",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "dev",
+  "postCreateCommand": "bin/setup"
+}

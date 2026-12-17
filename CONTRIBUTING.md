@@ -20,6 +20,37 @@ To report a security problem, **do not open a public issue**: follow
   real contribution.
 ## Setting up your environment
 
+Use the development container, or your own Ruby.
+
+### In a development container
+
+You need Git and Docker. With an editor or service that supports
+[dev containers](https://containers.dev/) (VS Code with the Dev Containers
+extension, GitHub Codespaces), clone the repository and open it in the
+container. It builds the image and runs `bin/setup` for you.
+
+With Docker alone, run these from the root of your clone:
+
+```sh
+docker build --build-arg USER_ID="$(id -u)" -t fuchikoma-dev .devcontainer
+docker run --rm -it -v "$PWD":/workspace fuchikoma-dev bash
+```
+
+On Windows, or if you are already root, leave out `--build-arg`.
+
+Then, inside the container:
+
+```sh
+bin/setup
+bundle exec rake
+```
+
+The gems live in the container, so `--rm` discards them when you leave. To
+keep them between sessions, add `-v fuchikoma-gems:/usr/local/bundle` to
+`docker run`, and remove that volume when `.ruby-version` changes.
+
+### With your own Ruby
+
 You need Ruby 3.4 or later.
 
 ```sh
@@ -29,7 +60,11 @@ bin/setup
 ```
 
 `bin/setup` checks your Ruby version, installs Bundler if it is missing and
-runs `bundle install`. Then check that everything works:
+runs `bundle install`.
+
+### Running the checks
+
+In either environment:
 
 ```sh
 bundle exec rake            # tests, RuboCop and Steep
@@ -39,6 +74,8 @@ bundle exec steep check     # types only
 ```
 
 The same three checks run in CI on Ruby 3.4 and 4.0 for every pull request.
+Another CI job builds the development image and runs them inside it, with a
+limit of 10 minutes.
 
 ## Making a change
 

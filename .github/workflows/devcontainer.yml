@@ -1,0 +1,37 @@
+name: Development image
+
+# Builds the development image and runs the whole suite in it, from a fresh
+# checkout. The job timeout is the roadmap target for a new contributor: under
+# 10 minutes. It also runs weekly, because the base image and the development
+# gems move even when nobody pushes.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devcontainer-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Fresh clone to green suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the development image
+        run: docker build --pull --build-arg USER_ID="$(id -u)" -t fuchikoma-dev .devcontainer
+
+      - name: Set up and run the suite in the image
+        run: docker run --rm -v "$PWD":/workspace fuchikoma-dev sh -c 'bin/setup && bundle exec rake'

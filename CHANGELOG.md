@@ -8,6 +8,12 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Added
+
+- A development image and a dev container in `.devcontainer/`, documented in
+  CONTRIBUTING.md. A CI job builds the image, then runs `bin/setup` and the
+  whole suite in it with a limit of 10 minutes.
+
 ### Fixed
 
 - The RFC 001 probe starts its own lock holder and waits until the lock is
