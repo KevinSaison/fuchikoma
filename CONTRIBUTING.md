@@ -213,6 +213,19 @@ text is released under CC BY 4.0, and code examples inside it under MIT.
 
 ## Getting help
 
-Questions are welcome. Open a discussion or an issue, and mention what you
-tried and what you expected. A mentoring programme and a monthly contributor
-call are planned: they will be announced here once they exist.
+Questions are welcome. Say what you tried and what you expected.
+
+| Where | For what |
+|-------|----------|
+| [GitHub Discussions](https://github.com/KevinSaison/fuchikoma/discussions), the forum | Questions, usage help and early ideas. Prefer it when the answer may help someone later |
+| [Zulip](https://fuchikoma.zulipchat.com/join/fdatjgd6cblu3mg3sa3kbpdh/), the chat | Quick questions and talking about work in progress |
+| [Issues](https://github.com/KevinSaison/fuchikoma/issues) | Bugs and concrete tasks |
+
+Both the forum and the chat are community spaces: the
+[Code of Conduct](CODE_OF_CONDUCT.md) applies there. Never report a security
+problem in any of them: follow [SECURITY.md](SECURITY.md). A decision taken in
+the chat does not count until it is written down in an RFC, an ADR, an issue or
+a pull request.
+
+There is one maintainer, and no answer time is promised. A mentoring programme
+is planned: it will be announced here once it exists.

@@ -16,6 +16,9 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - Architecture decision records in `docs/adr/`, with ADR 001 for the Ruby
   version policy and a test that keeps the files naming a Ruby version in
   agreement.
+- A public forum (GitHub Discussions) and chat (Zulip), linked from the
+  README, CONTRIBUTING.md and the new issue page. The monthly contributor call
+  that was announced as planned is postponed, with no date.
 
 ### Fixed
 

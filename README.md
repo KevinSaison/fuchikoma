@@ -99,6 +99,8 @@ benchmarks, bug reports and reviews.
 - Read [GOVERNANCE.md](GOVERNANCE.md) to learn how decisions are made, how the
   RFC process works and how to become a committer or maintainer.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every project space.
+- Ask questions in [GitHub Discussions](https://github.com/KevinSaison/fuchikoma/discussions)
+  or talk with us on [Zulip](https://fuchikoma.zulipchat.com/join/fdatjgd6cblu3mg3sa3kbpdh/).
 
 A [dev container](CONTRIBUTING.md#in-a-development-container) is provided.
 To use your own Ruby instead, you need version 3.4 or later:

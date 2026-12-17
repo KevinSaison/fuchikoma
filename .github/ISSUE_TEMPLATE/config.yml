@@ -6,6 +6,9 @@ contact_links:
   - name: Ask a question or discuss an idea
     url: https://github.com/KevinSaison/fuchikoma/discussions
     about: Questions, usage help and early ideas belong in Discussions, not in issues.
+  - name: Chat with the community
+    url: https://fuchikoma.zulipchat.com/join/fdatjgd6cblu3mg3sa3kbpdh/
+    about: Quick questions and work in progress, on Zulip. Never for security problems.
   - name: Propose a substantial change (RFC)
     url: https://github.com/KevinSaison/fuchikoma/blob/main/GOVERNANCE.md#the-rfc-process
     about: New public concepts, breaking changes and new dependencies go through a public RFC.
