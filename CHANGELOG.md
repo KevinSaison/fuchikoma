@@ -8,6 +8,13 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-18
+
+Contributor experience. There is still no framework code: this release makes it
+easier to start working on the repository, and writes down where to ask
+questions and how decisions about the Ruby versions are made. The gem changes
+only in its version.
+
 ### Added
 
 - A development image and a dev container in `.devcontainer/`, documented in
@@ -16,6 +23,8 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - Architecture decision records in `docs/adr/`, with ADR 001 for the Ruby
   version policy and a test that keeps the files naming a Ruby version in
   agreement.
+- A `.gitattributes` file that checks files out with LF line endings, so that
+  scripts run in the development container from a Windows checkout.
 - A public forum (GitHub Discussions) and chat (Zulip), linked from the
   README, CONTRIBUTING.md and the new issue page. The monthly contributor call
   that was announced as planned is postponed, with no date.
@@ -172,7 +181,8 @@ First release: the repository skeleton. There is no framework code yet.
 - Issue templates, a pull request template and `CODEOWNERS`.
 - A README with the vision, a status banner and the non-goals.
 
-[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.4...HEAD
+[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.5...HEAD
+[0.0.5]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.1...v0.0.2
