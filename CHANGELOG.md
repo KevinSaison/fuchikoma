@@ -19,6 +19,8 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - A public forum (GitHub Discussions) and chat (Zulip), linked from the
   README, CONTRIBUTING.md and the new issue page. The monthly contributor call
   that was announced as planned is postponed, with no date.
+- A [guide](docs/good-first-issues.md) to the `good first issue` label: how to
+  take such a task, and when maintainers add the label.
 
 ### Fixed
 

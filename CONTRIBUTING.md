@@ -12,6 +12,9 @@ To report a security problem, **do not open a public issue**: follow
 
 - **Report a bug or suggest an improvement** by opening an issue. Search the
   existing issues first.
+- **Start with a small task.** The
+  [good first issue guide](docs/good-first-issues.md) says where to find one and
+  how to take it.
 - **Pick a task from the roadmap.** Releases are listed with their tasks as
   checkboxes: take the next unchecked one and say so in an issue before you
   start, so nobody duplicates the work.
