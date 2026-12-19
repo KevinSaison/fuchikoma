@@ -8,7 +8,7 @@
 boundaries, secure-by-default data access and first-class agent support.**
 
 > [!WARNING]
-> **Status: pre-alpha, version 0.0.5. There is no framework code yet.**
+> **Status: pre-alpha, version 0.0.6. There is no framework code yet. Gate A is still open.**
 > The repository currently holds an empty gem, the project's governance, its
 > continuous integration, a benchmark harness that is not part of the gem and
 > a development container.
@@ -88,7 +88,9 @@ passed before the next phase starts.
 Claims about speed will be backed by published, reproducible benchmarks, and
 the benchmark harness is built before the framework itself; its
 [methodology](bench/METHODOLOGY.md) is public. The detailed
-release-by-release roadmap will be published in this repository.
+release-by-release roadmap is in [docs/ROADMAP.md](docs/ROADMAP.md), and
+[docs/ANNOUNCEMENT.md](docs/ANNOUNCEMENT.md) says where the project stands and
+what help it needs.
 
 ## Contributing
 
