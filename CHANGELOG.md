@@ -8,6 +8,31 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-19
+
+Documentation only. There is no framework code in this release, and **gate A
+is still open**: the project has one maintainer, no steering group and no
+fiscal host. The version number does not mean the gate was passed.
+
+### Added
+
+- `docs/ROADMAP.md`: the release-by-release roadmap, with what is delivered,
+  what is still open, and the deviations from the original plan. Those
+  deviations were decided by the maintainer alone under RFC 000 and did not go
+  through an RFC.
+- `docs/ANNOUNCEMENT.md`: where the project stands and what help it needs.
+
+### Changed
+
+- README: status banner and links to the two documents above.
+
+### Known gaps
+
+- No benchmark was re-run for this release and the 0.0.4 report is still
+  unpublished. This is a documented exception to the RELEASING.md checklist
+  for a docs-only release.
+- The name "Fuchikoma" has no recorded trademark check yet.
+
 ## [0.0.5] - 2026-12-18
 
 Contributor experience. There is still no framework code: this release makes it
@@ -181,7 +206,8 @@ First release: the repository skeleton. There is no framework code yet.
 - Issue templates, a pull request template and `CODEOWNERS`.
 - A README with the vision, a status banner and the non-goals.
 
-[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.2...v0.0.3
