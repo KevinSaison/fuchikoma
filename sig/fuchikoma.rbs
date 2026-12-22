@@ -1,3 +1,49 @@
 module Fuchikoma
   VERSION: String
+
+  class Error < StandardError
+  end
+
+  class ConfigurationError < Error
+  end
+
+  class Application
+    attr_reader config: Config
+
+    def initialize: () ?{ (Config) -> void } -> void
+  end
+
+  class Config
+    attr_reader runtime: Runtime::Config
+
+    def initialize: () -> void
+
+    def freeze: () -> self
+  end
+
+  module Runtime
+    class Config
+      attr_reader max_connections: Integer
+      attr_reader offload_threads: Integer
+      attr_reader offload_queue: Integer
+      attr_reader stall_threshold: Float
+      attr_reader drain_timeout: Float
+      attr_reader cancel_grace: Float
+
+      def initialize: () -> void
+
+      def max_connections=: (Integer value) -> Integer
+      def offload_threads=: (Integer value) -> Integer
+      def offload_queue=: (Integer value) -> Integer
+      def stall_threshold=: (Integer | Float value) -> Float
+      def drain_timeout=: (Integer | Float value) -> Float
+      def cancel_grace=: (Integer | Float value) -> Float
+
+      private
+
+      def positive_integer: (Symbol name, untyped value) -> Integer
+      def seconds: (Symbol name, untyped value, zero: bool) -> Float
+      def reject: (Symbol name, String expected, untyped value) -> bot
+    end
+  end
 end

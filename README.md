@@ -8,10 +8,11 @@
 boundaries, secure-by-default data access and first-class agent support.**
 
 > [!WARNING]
-> **Status: pre-alpha, version 0.0.6. There is no framework code yet. Gate A is still open.**
-> The repository currently holds an empty gem, the project's governance, its
-> continuous integration, a benchmark harness that is not part of the gem and
-> a development container.
+> **Status: pre-alpha. The latest release, 0.0.6, has no framework code. Gate A is still open.**
+> The `main` branch holds the first piece of v0.1.0, an application object and
+> its configuration, which cannot serve a request. It also holds the project's
+> governance, its continuous integration, a benchmark harness that is not part
+> of the gem and a development container.
 > Nothing here is usable for an application, and
 > nothing is stable. The name "Fuchikoma" is a working name and may change
 > before 1.0. Follow the progress, join the discussion, and see

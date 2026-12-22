@@ -8,7 +8,7 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
-## [0.0.6] - 2026-12-19
+## [0.0.6] - 2026-12-20
 
 Documentation only. There is no framework code in this release, and **gate A
 is still open**: the project has one maintainer, no steering group and no
