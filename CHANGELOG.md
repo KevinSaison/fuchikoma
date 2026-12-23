@@ -8,6 +8,20 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Added
+
+- `require "fuchikoma"`, with `Fuchikoma::Application` and a typed
+  configuration object. `config.runtime` holds the six settings of
+  [RFC 001](rfcs/001-fiber-runtime.md) with its defaults, and a wrong value
+  raises `Fuchikoma::ConfigurationError` where it is assigned. Nothing reads
+  these settings yet, and an application does not serve requests.
+
+### Fixed
+
+- RFC 000 to 005 now record the decision that the RFC index already listed,
+  including that the 14-day comment period did not run. RFC 000 is listed as
+  "Accepted", as the founding period rules ask.
+
 ## [0.0.6] - 2026-12-20
 
 Documentation only. There is no framework code in this release, and **gate A

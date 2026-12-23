@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Approved |
+| Status | Accepted (founding period) |
 | Author | Kevin Saison (KevinSaison) |
 | Pull request | None (single maintainer, see RFC 000) |
 | Roadmap release | v0.0.3 |
@@ -587,9 +587,12 @@ None yet.
 
 | Field | Value |
 |-------|-------|
-| Outcome | Pending |
-| Date | Pending |
-| Decided by | Pending |
-| Votes | Pending |
+| Outcome | Accepted (founding period) |
+| Date | 2026-12-04 |
+| Decided by | Kevin Saison (founding maintainer) |
+| Votes | 1 for, 0 against |
 
-**Reasons:** pending.
+**Reasons:** It settles how contracts are declared before the schema releases
+are written. It was accepted before the earliest decision date above: the
+14-day comment period did not run. Nobody else commented. The decider is also
+the author, and declares no employer interest.

@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Approved |
+| Status | Accepted |
 | Author | Kevin Saison (KevinSaison) |
-| Pull request | To be added once the pull request is open |
+| Pull request | None (single maintainer, see RFC 000) |
 | Roadmap release | v0.0.3 |
 | Comment period opened | 2026-11-29 |
 | Earliest decision date | 2026-12-13 (opening date plus 14 days) |
@@ -193,9 +193,13 @@ None yet.
 
 | Field | Value |
 |-------|-------|
-| Outcome | Pending |
-| Date | Pending |
-| Decided by | Pending |
-| Votes | Pending |
+| Outcome | Accepted |
+| Date | 2026-12-04 |
+| Decided by | Kevin Saison (founding maintainer) |
+| Votes | 1 for, 0 against |
 
-**Reasons:** pending.
+**Reasons:** With a single maintainer no steering group can be formed, and
+without these rules no RFC could be decided. It was accepted before the
+earliest decision date above: the 14-day comment period did not run. Nobody
+else commented. The decider is also the author, and declares no employer
+interest.
