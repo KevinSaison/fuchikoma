@@ -4,7 +4,8 @@ require "test_helper"
 
 class RfcIndexTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
-  ROW = /^\| \[(\d{3})\]\(([^)]+)\) \|[^|]+\| ([^|]+?) \| (\S+) \|$/
+  # The date is empty while an RFC is Proposed.
+  ROW = /^\| \[(\d{3})\]\(([^)]+)\) \|[^|]+\| ([^|]+?) \|(?: (\S+))? \|$/
 
   def test_every_rfc_is_in_the_index
     files = Dir[File.join(ROOT, "rfcs", "[0-9]*.md")].map { |path| File.basename(path) }
@@ -17,12 +18,23 @@ class RfcIndexTest < Minitest::Test
       text = File.read(File.join(ROOT, "rfcs", file), encoding: "UTF-8")
 
       assert_includes text, "| Status | #{status} |", "RFC #{number}"
-      assert_includes text, "| Outcome | #{status} |", "RFC #{number}"
-      assert_includes text, "| Date | #{date} |", "RFC #{number}"
+      status == "Proposed" ? assert_undecided(number, text, date) : assert_decided(number, text, status, date)
     end
   end
 
   private
+
+  def assert_undecided(number, text, date)
+    assert_nil date, "RFC #{number}"
+    assert_includes text, "| Outcome | |", "RFC #{number}"
+    assert_includes text, "| Date | |", "RFC #{number}"
+  end
+
+  def assert_decided(number, text, status, date)
+    refute_nil date, "RFC #{number}"
+    assert_includes text, "| Outcome | #{status} |", "RFC #{number}"
+    assert_includes text, "| Date | #{date} |", "RFC #{number}"
+  end
 
   def rows
     File.read(File.join(ROOT, "rfcs", "README.md"), encoding: "UTF-8").scan(ROW)
