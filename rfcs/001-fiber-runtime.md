@@ -261,6 +261,14 @@ block.
 Hooks that a Ruby version does not call are simply unused. A published contract
 test suite checks any adapter against the "What yields and what blocks" tables.
 
+*Added on 2026-12-23, while implementing the adapter. It adds a requirement on
+adapters and changes no decision above.* An adapter keeps a reference to every
+fiber it suspends until it resumes it. Ruby does not mark a fiber that waits for
+a `Queue` or a thread, and resuming it after it was garbage-collected crashed
+Ruby 3.4.9, 4.0.10 and master
+([Ruby bug #22532](https://bugs.ruby-lang.org/issues/22532)). The contract test
+suite for adapters is to check this.
+
 A **deterministic scheduler** for tests uses a virtual clock and a seed to order
 runnable tasks. The same seed gives the same interleaving for work the scheduler
 controls; external input, processes and threads are outside this guarantee.
