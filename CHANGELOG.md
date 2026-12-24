@@ -15,6 +15,15 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   [RFC 001](rfcs/001-fiber-runtime.md) with its defaults, and a wrong value
   raises `Fuchikoma::ConfigurationError` where it is assigned. Nothing reads
   these settings yet, and an application does not serve requests.
+- A scheduler adapter interface, `Fuchikoma::Runtime::Scheduler`, with a
+  default adapter on `io-event` and contract tests that another adapter can
+  include. `io-event` is the first runtime dependency. An application does not
+  use the scheduler yet.
+- The default adapter keeps a reference to every fiber that waits: resuming a
+  fiber that was garbage-collected crashes Ruby.
+- Known limits of the default adapter: blocking operations are offloaded only
+  where `io-event` builds `IO::Event::WorkerPool`, which leaves out Ruby 3.4,
+  and on Ruby 3.4 closing an IO does not wake a fiber that waits on it.
 
 ### Fixed
 

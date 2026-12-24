@@ -45,5 +45,148 @@ module Fuchikoma
       def seconds: (Symbol name, untyped value, zero: bool) -> Float
       def reject: (Symbol name, String expected, untyped value) -> bot
     end
+
+    module Scheduler
+      REQUIRED_METHODS: Array[Symbol]
+
+      def self.default: () -> IOEvent
+
+      def self.missing_methods: (untyped adapter) -> Array[Symbol]
+
+      class IOEvent
+        include Waiting
+        include InputOutput
+        include OffLoop
+
+        @loop: Fiber
+        @selector: untyped
+        @timers: untyped
+        @waiting: Hash[Fiber, true]
+        @workers: untyped
+
+        def initialize: (?selector: untyped) -> void
+
+        def run: () -> void
+
+        def close: () -> void
+
+        def closed?: () -> bool
+
+        def scheduler_close: () -> void
+
+        private
+
+        def add_blocking_operations: () -> void
+        def check_loop_fiber: () -> void
+        def run_once: () -> untyped
+        def suspend: [T] () { () -> T } -> T
+        def add_optional_hooks: () -> void
+
+        # The hooks that start fibers, make them wait and wake them.
+        module Waiting
+          # Defined by IOEvent.
+          def suspend: [T] () { () -> T } -> T
+          @selector: untyped
+          @timers: untyped
+
+          class PendingRaise
+            @fiber: Fiber
+            @exception: untyped
+
+            def initialize: (Fiber fiber, untyped exception) -> void
+
+            def alive?: () -> bool
+
+            def transfer: () -> untyped
+          end
+
+          def fiber: (*untyped arguments) { (?) -> untyped } -> Fiber
+          def kernel_sleep: (?Numeric? duration) -> bool
+          def block: (untyped blocker, ?Numeric? timeout) -> bool
+          def unblock: (untyped blocker, untyped fiber) -> void
+          def yield: () -> untyped
+          def fiber_interrupt: (Fiber fiber, untyped exception) -> void
+          def timeout_after: (Numeric duration, untyped exception_class, String message) { (Numeric) -> untyped } -> untyped
+        end
+
+        module InputOutput
+          # Defined by IOEvent.
+          def suspend: [T] () { () -> T } -> T
+          @selector: untyped
+          @timers: untyped
+
+          def io_wait: (IO io, Integer events, ?Numeric? timeout) -> untyped
+
+          private
+
+          def wait_for: (IO io, Integer events) ?{ () -> boolish } -> untyped
+          def limit_io: (IO io) { () -> untyped } -> untyped
+        end
+
+        module BufferedIO
+          # Defined by IOEvent and InputOutput.
+          def suspend: [T] () { () -> T } -> T
+          def limit_io: (IO io) { () -> untyped } -> untyped
+          @selector: untyped
+
+          def io_read: (IO io, untyped buffer, Integer length, Integer offset) -> untyped
+          def io_write: (IO io, untyped buffer, Integer length, Integer offset) -> untyped
+        end
+
+        module PositionalIO
+          # Defined by IOEvent.
+          def suspend: [T] () { () -> T } -> T
+          @selector: untyped
+
+          def io_pread: (IO io, untyped buffer, Integer from, Integer length, Integer offset) -> untyped
+          def io_pwrite: (IO io, untyped buffer, Integer from, Integer length, Integer offset) -> untyped
+        end
+
+        module ClosingIO
+          # Defined by IOEvent.
+          def suspend: [T] () { () -> T } -> T
+          @selector: untyped
+
+          def io_close: (untyped descriptor) -> untyped
+        end
+
+        module BlockingOperations
+          @workers: untyped
+
+          def blocking_operation_wait: (untyped operation) -> untyped
+        end
+
+        module OffLoop
+          # Defined by IOEvent.
+          def suspend: [T] () { () -> T } -> T
+          @selector: untyped
+
+          def process_wait: (Integer pid, Integer flags) -> untyped
+          def io_select: (*untyped) -> untyped
+          def address_resolve: (String hostname) -> Array[String]
+
+          private
+
+          def in_thread: () { () -> untyped } -> untyped
+        end
+      end
+
+      # The contract tests. They are mixed into a Minitest::Test class, and are
+      # not type checked: see the Steepfile.
+      module Contract
+        include Waits
+        include Behaviour
+        include Limits
+
+        module Limits
+        end
+
+        module Waits
+        end
+
+        module Behaviour
+        end
+      end
+    end
   end
 end

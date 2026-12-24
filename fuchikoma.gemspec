@@ -28,6 +28,6 @@ Gem::Specification.new do |spec|
   spec.files = Dir["lib/**/*.rb", "sig/**/*.rbs", "LICENSE", "README.md", "CHANGELOG.md"]
   spec.require_paths = ["lib"]
 
-  # No runtime dependencies yet. Policy: fewer than 15 runtime gems,
-  # each justified in DEPENDENCIES.md.
+  # Policy: fewer than 15 runtime gems, each justified in DEPENDENCIES.md.
+  spec.add_dependency "io-event", "~> 1.22"
 end

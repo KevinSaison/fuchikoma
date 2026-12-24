@@ -31,13 +31,35 @@ how to add or remove one.
 
 | Kind | Count | Limit |
 |------|-------|-------|
-| Runtime dependencies | 0 | fewer than 15 |
+| Runtime dependencies | 1 | fewer than 15 |
 
-Version 0.0.1 is an empty gem and declares no runtime dependency.
+The releases up to 0.0.6 declare no runtime dependency. The first one, `io-event`,
+is on `main` for v0.1.0.
 
 ## Runtime dependencies
 
-None yet.
+### io-event
+
+- **Used for:** the selectors (io_uring, epoll, kqueue, select) and timers of
+  the default fiber scheduler adapter.
+- **Why not the standard library or our own code:** Ruby defines the fiber
+  scheduler interface but ships no implementation, and writing native event
+  loop code for each platform is not work this project can maintain.
+- **Alternatives considered:** `async`, which adds a task model and further
+  gems that RFC 001 does not use; a scheduler on `IO.select` alone, which does
+  not reach the connection target of v0.1.0.
+- **Licence:** MIT.
+- **Maintenance:** maintained by Samuel Williams and contributors at
+  [socketry/io-event](https://github.com/socketry/io-event); latest version
+  checked: 1.22.3, tagged on 2026-10-18. Vulnerabilities are reported to
+  `security@socketry.io`, as the
+  [socketry security policy](https://github.com/socketry/.github/blob/main/security.md)
+  asks. It has a C extension, so installing it needs a compiler.
+- **Version constraint:** `~> 1.22`.
+- **Added in:** v0.1.0, [RFC 001](rfcs/001-fiber-runtime.md).
+- **Removal plan:** the runtime only depends on the adapter interface in
+  `Fuchikoma::Runtime::Scheduler`, checked by its contract tests. Another
+  adapter replaces this one.
 
 Each future entry uses the template below.
 
@@ -77,7 +99,6 @@ The roadmap points to areas where a dependency is likely. This list is a
 reminder, not a decision: each item still needs its own RFC and entry, and
 the alternative of writing the code in the core stays open.
 
-- Fiber scheduler backend (`io-event` is the candidate).
 - Code reloading (Zeitwerk).
 - Persistence (Sequel first, ActiveRecord through a separate adapter).
 - MCP server (the official MCP Ruby SDK, in the separate AI gem).

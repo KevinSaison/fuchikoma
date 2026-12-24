@@ -1,0 +1,37 @@
+# The parts of io-event that Fuchikoma uses. io-event ships no signatures, and
+# this file is for Steep only: it is not part of the gem.
+
+# Set by require "English".
+$ERROR_INFO: Exception?
+
+class IO
+  # The arguments are forwarded as the hook received them, timeout included.
+  def self.select: (*untyped arguments) -> untyped | ...
+
+  class TimeoutError < IOError
+  end
+
+  module Event
+    class Timers
+      def initialize: () -> void
+
+      def after: (Numeric seconds) { (untyped) -> void } -> untyped
+
+      def wait_interval: () -> Float?
+
+      def fire: () -> void
+    end
+
+    class WorkerPool
+      def initialize: () -> void
+
+      def call: (untyped operation) -> untyped
+
+      def close: () -> void
+    end
+
+    class Selector
+      def self.new: (Fiber loop) -> untyped
+    end
+  end
+end
