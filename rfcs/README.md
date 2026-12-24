@@ -66,3 +66,4 @@ needs a new RFC.
 | [003](003-scope-object.md) | Scope object and the explicit unscoped escape hatch | Accepted (founding period) | 2026-12-04 |
 | [004](004-persistence-adapter.md) | Persistence adapter contract | Accepted (founding period) | 2026-12-04 |
 | [005](005-sidecar-mode.md) | Sidecar mode with a Rails app | Accepted (founding period) | 2026-12-04 |
+| [006](006-phase-1-before-gate-a.md) | Phase 1 starts while gate A is open | Proposed | |
