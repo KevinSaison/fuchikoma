@@ -59,7 +59,6 @@ module SchedulerTests
       assert_nil @adapter.unblock(nil, Fiber.current)
     end
 
-    # See the class documentation: this hook crashed Ruby 4.0.10.
     def test_blocking_operations_are_offloaded_where_io_event_can
       assert_equal !defined?(IO::Event::WorkerPool).nil?, @adapter.respond_to?(:blocking_operation_wait)
     end
