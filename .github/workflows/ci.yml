@@ -27,11 +27,25 @@ jobs:
         with:
           persist-credentials: false
 
+      # io-event builds its io_uring selector only when liburing is present.
+      - name: Install liburing
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends liburing-dev
+
       - name: Set up Ruby ${{ matrix.ruby }}
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
+          # Raise this to rebuild cached gems after a change of system packages.
+          cache-version: 1
+
+      # Without this, losing the selector would only lower the number of tests.
+      - name: Check that io_uring is tested
+        run: |
+          bundle exec ruby -e 'require "io/event"
+            abort "io_uring is not available" unless defined?(IO::Event::Selector::URing)'
 
       - name: RuboCop
         run: bundle exec rubocop
