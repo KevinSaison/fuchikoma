@@ -89,6 +89,22 @@ module Fuchikoma
           @selector: untyped
           @timers: untyped
 
+          INTERRUPTS: Symbol
+
+          def self.interrupted: (Fiber fiber) -> Integer
+          def self.interrupts: (Fiber fiber) -> Integer
+
+          class PendingWake
+            @fiber: Fiber
+            @interrupts: Integer
+
+            def initialize: (Fiber fiber) -> void
+
+            def alive?: () -> bool
+
+            def transfer: () -> untyped
+          end
+
           class PendingRaise
             @fiber: Fiber
             @exception: untyped
@@ -107,6 +123,12 @@ module Fuchikoma
           def yield: () -> untyped
           def fiber_interrupt: (Fiber fiber, untyped exception) -> void
           def timeout_after: (Numeric duration, untyped exception_class, String message) { (Numeric) -> untyped } -> untyped
+
+          private
+
+          def ready: (untyped pending) -> void
+          def time_out: (Fiber fiber) -> untyped
+          def expire: (Fiber fiber, untyped exception_class, String message) -> untyped
         end
 
         module InputOutput

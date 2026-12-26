@@ -68,6 +68,24 @@ module Fuchikoma
             end
           end
 
+          # The wait times out after it was woken and before the loop got to the
+          # wake-up, which must then be dropped.
+          def test_a_wake_up_left_by_timeout_does_not_end_the_next_sleep
+            slept = sleep_after_late_wake_up do |queue|
+              Timeout.timeout(0.02) { queue.pop }
+            rescue Timeout::Error
+              nil
+            end
+
+            assert_operator slept, :>=, 0.09
+          end
+
+          def test_a_wake_up_left_by_a_timed_pop_does_not_end_the_next_sleep
+            slept = sleep_after_late_wake_up { |queue| queue.pop(timeout: 0.02) }
+
+            assert_operator slept, :>=, 0.09
+          end
+
           def test_closing_twice_is_allowed
             adapter = new_adapter
             adapter.close
@@ -76,6 +94,32 @@ module Fuchikoma
           end
 
           private
+
+          # Runs the wait of the block on a queue that is filled just before the
+          # time of the wait runs out, then returns how long a sleep of 0.1
+          # second lasted.
+          def sleep_after_late_wake_up(&wait)
+            slept = 0.0
+            queue = Thread::Queue.new
+            on_scheduler do
+              Fiber.schedule { sleep(0.01) && queue.push(:late) }
+              Fiber.schedule { wait.call(queue).then { slept = seconds_asleep(0.1) } }
+              keep_the_loop_busy(0.05)
+            end
+            slept
+          end
+
+          def seconds_asleep(duration)
+            started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+            sleep(duration)
+            Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+          end
+
+          # Without giving the loop a chance to run, so that both timers are due.
+          def keep_the_loop_busy(seconds)
+            deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
+            nil while Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+          end
 
           def echo_one_line(peer)
             Fiber.schedule do
