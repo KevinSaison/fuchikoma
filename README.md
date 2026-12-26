@@ -10,9 +10,9 @@ boundaries, secure-by-default data access and first-class agent support.**
 > [!WARNING]
 > **Status: pre-alpha. The latest release, 0.0.6, has no framework code. Gate A is still open.**
 > The `main` branch holds the first pieces of v0.1.0, an application object, its
-> configuration, a fiber scheduler adapter and supervised tasks, which cannot
-> serve a request yet. It also holds the project's
-> governance, its continuous integration, a benchmark harness that is not part
+> configuration, a fiber scheduler adapter, supervised tasks and a server that
+> gives each connection its own fiber. It does not speak HTTP yet. The branch
+> also holds the project's governance, its continuous integration, a benchmark harness that is not part
 > of the gem and a development container.
 > Nothing here is usable for an application, and
 > nothing is stable. The name "Fuchikoma" is a working name and may change

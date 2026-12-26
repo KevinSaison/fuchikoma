@@ -85,6 +85,10 @@ module Fuchikoma
 
       def wait: () -> T
 
+      def join: () -> self
+
+      def report: (Exception error) -> void
+
       def cancel: () -> void
 
       def finished?: () -> bool
@@ -119,6 +123,46 @@ module Fuchikoma
         def cancel_children: () -> void
         def join_children: () -> void
         def stop_children: () -> void
+      end
+    end
+
+    class Server
+      LOST: Array[singleton(Exception)]
+      EXHAUSTED: Array[singleton(Exception)]
+      CLOSED: Array[singleton(Exception)]
+      PAUSE: Float
+
+      @listener: untyped
+      @handler: ^(Connection) -> void
+      @slots: Thread::SizedQueue
+      @task: Task[untyped]?
+      @acceptor: Task[untyped]?
+      @stopping: bool
+      @exhausted: bool
+
+      def initialize: (untyped listener, ?max_connections: Integer) ?{ (Connection) -> void } -> void
+
+      def start: () -> self
+
+      def stop: () -> void
+
+      def wait: () -> void
+
+      private
+
+      def open_up: () -> Task[untyped]
+      def accept_connections: (Task[untyped] server) -> void
+      def accept: () -> untyped
+      def pause: (Exception error) -> void
+      def serve: (Task[untyped] server, untyped socket) -> void
+      def release: (untyped socket) -> void
+
+      class Connection
+        attr_reader socket: untyped
+
+        def initialize: (untyped socket) -> void
+
+        def request: [T] () { () -> T } -> Task[T]
       end
     end
 

@@ -23,6 +23,10 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   `Fuchikoma::Runtime.run` starts the loop, `Fuchikoma::Runtime.spawn` starts a
   child task, and a task can be waited for and cancelled. `offload`, the stall
   watchdog and the deadlock report of the RFC are not written.
+- `Fuchikoma::Runtime::Server`, which serves each connection of a listening
+  socket in its own task, and each request made through it in another, up to
+  `max_connections`. It does not speak HTTP, does not cancel a request whose
+  client went away, and does not yet read `config.runtime`.
 - The default adapter keeps a reference to every fiber that waits: resuming a
   fiber that was garbage-collected crashes Ruby.
 - Known limits of the default adapter: blocking operations are offloaded only

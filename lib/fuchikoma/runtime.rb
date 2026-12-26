@@ -4,6 +4,7 @@ require "socket"
 
 require_relative "runtime/context"
 require_relative "runtime/task"
+require_relative "runtime/server"
 
 module Fuchikoma
   # The fiber runtime of RFC 001: one loop on one thread, and a tree of tasks.
@@ -42,7 +43,9 @@ module Fuchikoma
       end
 
       # Starts the block as a child of the current task, and returns the Task.
-      # The block runs at once, until it first waits.
+      # The block runs at once, until it first waits. The caller goes on at the
+      # next turn of the loop, after fibers that were already due: like any
+      # wait, +spawn+ is a point where shared state can change.
       #
       # @example
       #   require "fuchikoma"

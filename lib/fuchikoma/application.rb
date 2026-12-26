@@ -4,8 +4,8 @@ module Fuchikoma
   # A Fuchikoma application. Each one owns its configuration: there is no global
   # setting shared between two applications.
   #
-  # It does not serve requests yet. The server comes with later commits of
-  # v0.1.0.
+  # It does not serve requests yet. Fuchikoma::Runtime::Server accepts
+  # connections; HTTP and Rack come with later commits of v0.1.0.
   #
   # @example
   #   require "fuchikoma"

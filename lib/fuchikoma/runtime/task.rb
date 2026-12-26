@@ -57,6 +57,21 @@ module Fuchikoma
         @value
       end
 
+      # Waits for the task to finish, however it did, and returns it.
+      #
+      # @api private
+      def join
+        @done.pop
+        self
+      end
+
+      # Hands an error that the task lives with to the error handler.
+      #
+      # @api private
+      def report(error)
+        @context.report(self, error)
+      end
+
       # Asks the task and its children to stop: Fuchikoma::Cancelled is raised
       # where each one waits, or at its next wait. A task that never waits
       # cannot be cancelled. Asking twice, or after it finished, does nothing.
