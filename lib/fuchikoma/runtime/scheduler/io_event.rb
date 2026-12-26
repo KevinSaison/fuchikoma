@@ -40,10 +40,11 @@ module Fuchikoma
           @loop = Fiber.current
           @selector = selector
           @timers = ::IO::Event::Timers.new
-          # The fibers that wait for the loop to resume them. Holding them here
-          # keeps them alive.
+          # The fibers that wait for the loop to resume them, each with the tag
+          # it waits under. Holding them here keeps them alive.
           @waiting = {}
           @waiting.compare_by_identity
+          @interrupts = PendingTagged.new(@waiting)
           add_optional_hooks
         end
 
@@ -53,6 +54,12 @@ module Fuchikoma
           raise Error, "the scheduler is closed" if closed?
 
           run_once until @waiting.empty?
+        end
+
+        # Raises +exception+ in the fibers that wait under +tag+. It happens from
+        # the loop, so that each of them is at a wait when it does.
+        def interrupt_tagged(tag, exception)
+          ready(@interrupts) if @interrupts.add?(tag, exception)
         end
 
         # Releases the selector. Safe to call twice.
@@ -96,7 +103,7 @@ module Fuchikoma
 
         def suspend
           fiber = Fiber.current
-          @waiting[fiber] = true
+          @waiting[fiber] = Fiber[TAG]
           yield
         ensure
           @waiting.delete(fiber)

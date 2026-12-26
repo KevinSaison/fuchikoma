@@ -21,7 +21,107 @@ module Fuchikoma
     def freeze: () -> self
   end
 
+  class Cancelled < Exception
+  end
+
+  class TaskCancelled < Error
+  end
+
   module Runtime
+    CONTEXT: Symbol
+
+    def self.run: [T] (?on_error: ^(Task[untyped], Exception) -> void) { () -> T } -> T
+
+    def self.spawn: [T] (?name: String?) { () -> T } -> Task[T]
+
+    def self.current_task: () -> Task[untyped]
+
+    private
+
+    def self.context: () -> Context?
+    def self.drive: [T] (Scheduler::IOEvent scheduler, untyped on_error, ^() -> T block) -> Task[T]
+    def self.without_fast_fallback: [T] () { () -> T } -> T
+
+    public
+
+    class Context
+      REPORT: ^(Task[untyped], Exception) -> void
+
+      @on_error: ^(Task[untyped], Exception) -> void
+      @tasks: Hash[Integer, Task[untyped]]
+      @last_id: Integer
+
+      attr_reader scheduler: Scheduler::IOEvent
+
+      def initialize: (Scheduler::IOEvent scheduler, ^(Task[untyped], Exception) -> void on_error) -> void
+
+      def add: (Task[untyped] task) -> Integer
+      def remove: (Integer id) -> Task[untyped]?
+      def task: (Integer? id) -> Task[untyped]?
+      def report: (Task[untyped] task, Exception error) -> void
+    end
+
+    class Task[T]
+      include Supervision
+
+      FAILURES: Array[singleton(Exception)]
+
+      @context: Context
+      @parent: Task[untyped]?
+      @supervised: bool
+      @done: Thread::Queue
+      @cancel_requested: bool
+      @cancelled: bool
+      @observed: bool
+      @value: untyped
+      @error: Exception?
+      @id: Integer
+
+      attr_reader name: String?
+
+      def self.start: [U] (Context context, ?name: String?, ?parent: Task[untyped]?, ?supervised: bool) { () -> U } -> Task[U]
+
+      def initialize: (Context context, String? name, Task[untyped]? parent, bool supervised) -> void
+
+      def wait: () -> T
+
+      def cancel: () -> void
+
+      def finished?: () -> bool
+
+      def spawn: [U] (?name: String?, ?supervised: bool) { () -> U } -> Task[U]
+
+      private
+
+      def launch: (^() -> T block) -> void
+      def run: (^() -> T block) -> void
+      def finish: () -> void
+      def tell_parent_and_report: () -> void
+
+      # How a task keeps track of its children.
+      module Supervision
+        # Defined by Task.
+        @cancelled: bool
+        @observed: bool
+        @error: Exception?
+
+        @children: Hash[Task[untyped], true]
+        @exits: Thread::Queue
+        @orphaned: Array[Task[untyped]]
+
+        def adopt: (Task[untyped] child) -> void
+        def child_finished: (Task[untyped] child, bool failed) -> void
+        def unobserved_error: () -> Exception?
+
+        private
+
+        def prepare_supervision: () -> void
+        def cancel_children: () -> void
+        def join_children: () -> void
+        def stop_children: () -> void
+      end
+    end
+
     class Config
       attr_reader max_connections: Integer
       attr_reader offload_threads: Integer
@@ -47,6 +147,8 @@ module Fuchikoma
     end
 
     module Scheduler
+      TAG: Symbol
+
       REQUIRED_METHODS: Array[Symbol]
 
       def self.default: () -> IOEvent
@@ -61,12 +163,15 @@ module Fuchikoma
         @loop: Fiber
         @selector: untyped
         @timers: untyped
-        @waiting: Hash[Fiber, true]
+        @waiting: Hash[Fiber, untyped]
+        @interrupts: Waiting::PendingTagged
         @workers: untyped
 
         def initialize: (?selector: untyped) -> void
 
         def run: () -> void
+
+        def interrupt_tagged: (untyped tag, Exception exception) -> void
 
         def close: () -> void
 
@@ -103,6 +208,23 @@ module Fuchikoma
             def alive?: () -> bool
 
             def transfer: () -> untyped
+          end
+
+          class PendingTagged
+            @waiting: Hash[Fiber, untyped]
+            @exceptions: Hash[untyped, Exception]
+
+            def initialize: (Hash[Fiber, untyped] waiting) -> void
+
+            def add?: (untyped tag, Exception exception) -> bool
+
+            def alive?: () -> bool
+
+            def transfer: () -> void
+
+            private
+
+            def interrupt: (Fiber fiber, Exception exception) -> void
           end
 
           class PendingRaise
@@ -198,6 +320,7 @@ module Fuchikoma
       module Contract
         include Waits
         include Behaviour
+        include Interrupts
         include Limits
 
         module Limits
@@ -207,6 +330,9 @@ module Fuchikoma
         end
 
         module Behaviour
+        end
+
+        module Interrupts
         end
       end
     end

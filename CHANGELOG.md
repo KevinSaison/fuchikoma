@@ -19,6 +19,10 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   default adapter on `io-event` and contract tests that another adapter can
   include. `io-event` is the first runtime dependency. An application does not
   use the scheduler yet.
+- Supervised tasks, as [RFC 001](rfcs/001-fiber-runtime.md) describes them:
+  `Fuchikoma::Runtime.run` starts the loop, `Fuchikoma::Runtime.spawn` starts a
+  child task, and a task can be waited for and cancelled. `offload`, the stall
+  watchdog and the deadlock report of the RFC are not written.
 - The default adapter keeps a reference to every fiber that waits: resuming a
   fiber that was garbage-collected crashes Ruby.
 - Known limits of the default adapter: blocking operations are offloaded only

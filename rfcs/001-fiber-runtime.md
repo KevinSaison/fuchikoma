@@ -269,6 +269,13 @@ Ruby 3.4.9, 4.0.10 and master
 ([Ruby bug #22532](https://bugs.ruby-lang.org/issues/22532)). The contract test
 suite for adapters is to check this.
 
+*Added on 2026-12-25, while implementing tasks. It adds a method to the adapter
+interface.* Besides `run` and `close`, an adapter has
+`interrupt_tagged(tag, exception)`, which raises the exception in the fibers that
+wait with that tag under `Fiber[:fuchikoma_task]`. The runtime cancels a task
+this way, also when it waits in a nested fiber. The tag is the number of the
+task, a frozen value.
+
 A **deterministic scheduler** for tests uses a virtual clock and a seed to order
 runnable tasks. The same seed gives the same interleaving for work the scheduler
 controls; external input, processes and threads are outside this guarantee.

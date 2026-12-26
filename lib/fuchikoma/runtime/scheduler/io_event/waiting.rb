@@ -53,6 +53,44 @@ module Fuchikoma
             end
           end
 
+          # The interrupts asked for by tag, delivered together from the ready
+          # list: one pass over the waiting fibers serves all of them, so that
+          # cancelling many tasks at once stays linear.
+          class PendingTagged
+            def initialize(waiting)
+              @waiting = waiting
+              @exceptions = {}
+            end
+
+            # True when this is the first one, and the object must be queued.
+            def add?(tag, exception)
+              first = @exceptions.empty?
+              @exceptions[tag] = exception
+              first
+            end
+
+            def alive?
+              true
+            end
+
+            def transfer
+              exceptions = @exceptions
+              @exceptions = {}
+              targets = @waiting.select { |_fiber, tag| exceptions.key?(tag) }.to_a
+              targets.each { |fiber, tag| interrupt(fiber, exceptions.fetch(tag)) }
+            end
+
+            private
+
+            # Not a fiber that stopped waiting while an earlier one was running.
+            def interrupt(fiber, exception)
+              return unless fiber.alive? && @waiting.key?(fiber)
+
+              Waiting.interrupted(fiber)
+              fiber.raise(exception)
+            end
+          end
+
           # +Fiber.schedule+: starts the block at once, until its first wait.
           def fiber(*, &)
             fiber = Fiber.new(&)

@@ -10,8 +10,8 @@ boundaries, secure-by-default data access and first-class agent support.**
 > [!WARNING]
 > **Status: pre-alpha. The latest release, 0.0.6, has no framework code. Gate A is still open.**
 > The `main` branch holds the first pieces of v0.1.0, an application object, its
-> configuration and a fiber scheduler adapter, which cannot serve a request
-> yet. It also holds the project's
+> configuration, a fiber scheduler adapter and supervised tasks, which cannot
+> serve a request yet. It also holds the project's
 > governance, its continuous integration, a benchmark harness that is not part
 > of the gem and a development container.
 > Nothing here is usable for an application, and

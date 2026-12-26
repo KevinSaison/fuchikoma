@@ -5,8 +5,8 @@ require "etc"
 module Fuchikoma
   module Runtime
     # Settings of the fiber runtime, reached through +config.runtime+. The names
-    # and defaults are those of RFC 001. The runtime itself is not written yet,
-    # so nothing reads them so far.
+    # and defaults are those of RFC 001. The server that reads them is not written
+    # yet, so nothing does so far.
     #
     # [max_connections]  Positive Integer, default 10,000. Above it, the server
     #                    stops accepting.

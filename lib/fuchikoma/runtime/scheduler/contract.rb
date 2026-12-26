@@ -7,6 +7,7 @@ require "fuchikoma"
 require_relative "contract/waits"
 require_relative "contract/behaviour"
 require_relative "contract/limits"
+require_relative "contract/interrupts"
 
 module Fuchikoma
   module Runtime
@@ -31,6 +32,7 @@ module Fuchikoma
       module Contract
         include Waits
         include Behaviour
+        include Interrupts
         include Limits
 
         private
