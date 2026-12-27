@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+module Fuchikoma
+  module Runtime
+    module HTTP
+      # Reads lines and runs of bytes from a socket, within the sizes it is
+      # given. A line ends with CR LF: a bare CR or LF is refused, as another
+      # server in front of this one might not read it the same way.
+      class Reader
+        BLOCK = 16 * 1024
+        private_constant :BLOCK
+
+        def initialize(source)
+          @source = source
+          @buffer = String.new(encoding: Encoding::BINARY)
+          @reads = 0
+        end
+
+        # Waits for something to read. Raises EOFError when the client has
+        # closed instead.
+        def wait
+          fill if @buffer.empty?
+        end
+
+        # The next line, without its CR LF. A longer one than +limit+ raises a
+        # ParseError with the status +too_long+.
+        def line(limit, too_long:)
+          take_line(end_of_line(limit, too_long))
+        end
+
+        # Exactly +length+ bytes.
+        def bytes(length)
+          fill while @buffer.bytesize < length
+          @buffer.slice!(0, length).to_s
+        end
+
+        private
+
+        # Where the next line ends, reading until it does.
+        def end_of_line(limit, too_long)
+          searched = 0
+          loop do
+            at = @buffer.index("\n", searched)
+            return at if at && at <= limit + 1
+            raise ParseError, too_long if at || @buffer.bytesize > limit + 1
+
+            searched = @buffer.bytesize
+            fill
+          end
+        end
+
+        def take_line(at)
+          line = @buffer.slice!(0, at + 1).to_s
+          raise ParseError, 400 unless line.end_with?("\r\n") && line.index("\r") == line.bytesize - 2
+
+          line.byteslice(0, line.bytesize - 2).to_s
+        end
+
+        # A client that sends without pause would never make the fiber wait, so
+        # it gives the loop a turn itself after the first read.
+        def fill
+          sleep(0) if @reads.positive?
+          @reads += 1
+          @buffer << @source.readpartial(BLOCK)
+        end
+      end
+    end
+  end
+end

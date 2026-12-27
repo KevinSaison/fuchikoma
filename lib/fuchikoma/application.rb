@@ -5,7 +5,8 @@ module Fuchikoma
   # setting shared between two applications.
   #
   # It does not serve requests yet. Fuchikoma::Runtime::Server accepts
-  # connections; HTTP and Rack come with later commits of v0.1.0.
+  # connections and Fuchikoma::Runtime::HTTP::Handler answers them; Rack comes
+  # with a later commit of v0.1.0.
   #
   # @example
   #   require "fuchikoma"

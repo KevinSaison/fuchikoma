@@ -5,6 +5,7 @@ require "socket"
 require_relative "runtime/context"
 require_relative "runtime/task"
 require_relative "runtime/server"
+require_relative "runtime/http"
 
 module Fuchikoma
   # The fiber runtime of RFC 001: one loop on one thread, and a tree of tasks.

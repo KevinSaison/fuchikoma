@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "etc"
+require_relative "settings"
+require_relative "http/limits"
 
 module Fuchikoma
   module Runtime
@@ -32,10 +34,16 @@ module Fuchikoma
     #   app.config.runtime.drain_timeout = 10
     #   app.config.runtime.drain_timeout # => 10.0
     class Config
+      include Settings
+
+      # The size and time limits of HTTP, a Fuchikoma::Runtime::HTTP::Limits.
+      attr_reader :http
+
       attr_reader :max_connections, :offload_threads, :offload_queue,
                   :stall_threshold, :drain_timeout, :cancel_grace
 
       def initialize
+        @http = HTTP::Limits.new
         @max_connections = 10_000
         @offload_threads = Etc.nprocessors.clamp(4..)
         @offload_queue = 1_000
@@ -68,28 +76,15 @@ module Fuchikoma
         @cancel_grace = seconds(:cancel_grace, value, zero: true)
       end
 
+      def freeze
+        http.freeze
+        super
+      end
+
       private
 
-      def positive_integer(name, value)
-        return value if value.is_a?(Integer) && value.positive?
-
-        reject(name, "a positive Integer", value)
-      end
-
-      def seconds(name, value, zero:)
-        if value.is_a?(Integer) || value.is_a?(Float)
-          number = value.to_f
-          return number if number.finite? && (zero ? number >= 0 : number.positive?)
-        end
-
-        reject(name, zero ? "a number of seconds, zero or more" : "a number of seconds above zero", value)
-      end
-
-      # Only numbers are quoted in the message: anything else could be a secret
-      # assigned to the wrong setting.
-      def reject(name, expected, value)
-        got = value.is_a?(Numeric) || value.nil? ? value.inspect : "an instance of #{value.class}"
-        raise ConfigurationError, "runtime.#{name} must be #{expected}, got #{got}"
+      def section
+        "runtime"
       end
     end
   end

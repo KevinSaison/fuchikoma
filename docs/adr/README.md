@@ -34,3 +34,4 @@ a table of current facts is not a change of decision.
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
 | [001](001-ruby-version-policy.md) | Ruby version policy | Accepted | 2026-12-17 |
+| [002](002-http1-parsing-and-limits.md) | HTTP/1.1 parsing and default limits | Proposed | 2026-12-26 |

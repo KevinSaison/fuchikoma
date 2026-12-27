@@ -126,6 +126,170 @@ module Fuchikoma
       end
     end
 
+    module Settings
+      private
+
+      def section: () -> String
+      def positive_integer: (Symbol name, untyped value) -> Integer
+      def seconds: (Symbol name, untyped value, zero: bool) -> Float
+      def reject: (Symbol name, String expected, untyped value) -> bot
+    end
+
+    module HTTP
+      class Limits
+        include Settings
+
+        attr_reader max_request_line: Integer
+        attr_reader max_header_bytes: Integer
+        attr_reader max_headers: Integer
+        attr_reader max_body: Integer
+        attr_reader idle_timeout: Float
+        attr_reader header_timeout: Float
+        attr_reader body_timeout: Float
+        attr_reader write_timeout: Float
+
+        def initialize: () -> void
+
+        def max_request_line=: (Integer value) -> Integer
+        def max_header_bytes=: (Integer value) -> Integer
+        def max_headers=: (Integer value) -> Integer
+        def max_body=: (Integer value) -> Integer
+        def idle_timeout=: (Numeric value) -> Numeric
+        def header_timeout=: (Numeric value) -> Numeric
+        def body_timeout=: (Numeric value) -> Numeric
+        def write_timeout=: (Numeric value) -> Numeric
+
+        private
+
+        def section: () -> String
+      end
+
+      class ParseError < Error
+        attr_reader status: Integer
+
+        def initialize: (Integer status) -> void
+      end
+
+      class Request < Data
+        attr_reader request_method: String
+        attr_reader path: String
+        attr_reader query: String
+        attr_reader version: String
+        attr_reader headers: Hash[String, String]
+        attr_reader body: String
+
+        def self.new: (request_method: String, path: String, query: String, version: String, headers: Hash[String, String], body: String) -> Request
+
+        def with: (?headers: Hash[String, String], ?body: String) -> Request
+      end
+
+      class Reader
+        BLOCK: Integer
+
+        @source: untyped
+        @buffer: String
+        @reads: Integer
+
+        def initialize: (untyped source) -> void
+
+        def wait: () -> void
+        def line: (Integer limit, too_long: Integer) -> String
+        def bytes: (Integer length) -> String
+
+        private
+
+        def end_of_line: (Integer limit, Integer too_long) -> Integer
+        def take_line: (Integer at) -> String
+        def fill: () -> void
+      end
+
+      module Parser
+        TOKEN: String
+        REQUEST_LINE: Regexp
+        FIELD_LINE: Regexp
+        ABSOLUTE: Regexp
+        AUTHORITY: Regexp
+
+        def self.head: (Reader reader, Limits limits) -> Request
+        def self.fields: (Reader reader, Limits limits) -> Hash[String, String]
+
+        private
+
+        def self.request_line: (Reader reader, Limits limits) -> [String, String, String]
+        def self.add_field: (Hash[String, String] headers, String line) -> void
+        def self.join: (String name, String earlier, String value) -> String
+        def self.split_target: (String method, String target) -> [String, String, String?]
+        def self.absolute_target: (String target) -> [String, String, String?]
+        def self.path_and_query: (String target) -> [String, String]
+        def self.check_host: (Hash[String, String] headers, String version) -> void
+      end
+
+      module Body
+        LENGTH: Regexp
+        CHUNK_LINE: Regexp
+        MAX_CHUNK_LINE: Integer
+        CHUNKS: Integer
+        CHUNK_SIZE: Integer
+
+        def self.framing: (Request request, Limits limits) -> (Integer | :chunked | nil)
+        def self.read: (Reader reader, (Integer | :chunked | nil) framing, Limits limits) -> String
+
+        private
+
+        def self.chunked: (Request request, String coding) -> :chunked
+        def self.read_chunks: (Reader reader, Limits limits) -> String
+        def self.each_chunk_size: (Reader reader, Limits limits) { (Integer) -> void } -> void
+        def self.chunk_line: (Reader reader) -> [Integer, Integer]
+        def self.read_chunk: (Reader reader, String body, Integer size, Limits limits) -> void
+      end
+
+      module Response
+        REASONS: Hash[Integer, String]
+        NAME: Regexp
+        VALUE: Regexp
+        OWNED: Array[String]
+        BODILESS: Array[Integer]
+
+        def self.serialize: (Integer status, Hash[String, untyped] headers, untyped body, ?head: bool) -> String
+
+        private
+
+        def self.check_status: (untyped status) -> void
+        def self.collect: (untyped body) -> String
+        def self.fields_of: (Hash[String, untyped] headers) -> Array[Array[String]]
+        def self.checked: (String name, untyped value) -> String
+        def self.head_section: (Integer status, Array[Array[String]] fields) -> String
+        def self.length: (String content, untyped head_headers) -> String
+      end
+
+      class Handler
+        class Expired < StandardError
+        end
+
+        LINGER: Float
+
+        @limits: Limits
+        @app: ^(Request) -> untyped
+
+        def initialize: (?Limits limits) ?{ (Request) -> untyped } -> void
+
+        def call: (Server::Connection connection) -> void
+        def to_proc: () -> ^(Server::Connection) -> void
+
+        private
+
+        def receive: (untyped socket) -> Request?
+        def started?: (Reader reader) -> bool
+        def welcome: (untyped socket, Request request, (Integer | :chunked | nil) framing) -> void
+        def answer: (Request request, bool head) -> String
+        def respond: (Server::Connection connection, Request request) -> void
+        def answer_of: (Task[String] task, bool head) -> String
+        def deliver: (untyped socket, String bytes) -> void
+        def linger: (untyped socket) -> void
+        def within: [T] (Float seconds) { () -> T } -> T
+      end
+    end
+
     class Server
       LOST: Array[singleton(Exception)]
       EXHAUSTED: Array[singleton(Exception)]
@@ -167,6 +331,10 @@ module Fuchikoma
     end
 
     class Config
+      include Settings
+
+      attr_reader http: HTTP::Limits
+
       attr_reader max_connections: Integer
       attr_reader offload_threads: Integer
       attr_reader offload_queue: Integer
@@ -183,11 +351,11 @@ module Fuchikoma
       def drain_timeout=: (Integer | Float value) -> Float
       def cancel_grace=: (Integer | Float value) -> Float
 
+      def freeze: () -> self
+
       private
 
-      def positive_integer: (Symbol name, untyped value) -> Integer
-      def seconds: (Symbol name, untyped value, zero: bool) -> Float
-      def reject: (Symbol name, String expected, untyped value) -> bot
+      def section: () -> String
     end
 
     module Scheduler

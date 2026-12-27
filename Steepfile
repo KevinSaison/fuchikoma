@@ -6,5 +6,5 @@ target :lib do
   check "lib"
   # Test code, which leans on Minitest, not on typed public methods.
   ignore "lib/fuchikoma/runtime/scheduler/contract.rb", "lib/fuchikoma/runtime/scheduler/contract/*.rb"
-  library "etc", "socket"
+  library "etc", "socket", "time", "timeout"
 end
