@@ -52,6 +52,10 @@ they stay open to review.
 7. **Grouping of commits.** The original plan listed commits in blocks after the
    release headings. The grouping by release below is a reconstruction in the
    order of the blocks, and may move a commit by one release.
+8. **Keep-alive moved from v0.1.1 to v0.1.0**, before graceful shutdown, so
+   that the shutdown is written for connections that stay open and the first
+   benchmark does not measure a new connection for each request. Chunked and
+   streaming responses stay in v0.1.1.
 
 ## How to read this roadmap
 
@@ -182,6 +186,7 @@ connections and the Rack 3 core test suite passes.
 - [ ] `feat(runtime): add scheduler adapter interface with an io-event backed default`
 - [ ] `feat(runtime): run each connection and request in its own fiber`
 - [ ] `feat(runtime): add HTTP/1.1 request parser and response writer with size and time limits`
+- [ ] `feat(runtime): add keep-alive connections`
 - [ ] `feat(runtime): add graceful shutdown, signal handling and drain timeout`
 - [ ] `feat(runtime): add Rack 3 adapter`
 - [ ] `test(runtime): add deterministic scheduler helper for tests`
@@ -194,7 +199,7 @@ streaming responses work.
 
 - [ ] `feat(runtime): add HTTP/2 support with stream multiplexing`
 - [ ] `feat(runtime): add TLS termination with certificate reload`
-- [ ] `feat(runtime): add keep-alive, chunked and streaming responses`
+- [ ] `feat(runtime): add chunked and streaming responses`
 - [ ] `feat(runtime): add request limits for headers, body size and idle time`
 - [ ] `feat(runtime): add PROXY protocol and trusted-proxy handling`
 - [ ] `test(runtime): add protocol conformance tests`

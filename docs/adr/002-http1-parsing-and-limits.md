@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Proposed |
-| Date | 2026-12-26 |
-| Decided by | Pending |
+| Status | Accepted |
+| Date | 2026-12-27 |
+| Decided by | Kevin Saison |
 
 ## Context
 
@@ -39,7 +39,8 @@ differently make request smuggling possible.
 
 5. **A time limit covers a whole part**, not each read, so that sending one byte
    at a time does not extend it.
-6. **Each response closes its connection** until keep-alive is added in v0.1.1.
+6. **Each response closes its connection** until keep-alive is added, by a later
+   commit of v0.1.0.
 
 ## Consequences
 
