@@ -143,6 +143,7 @@ module Fuchikoma
         attr_reader max_header_bytes: Integer
         attr_reader max_headers: Integer
         attr_reader max_body: Integer
+        attr_reader max_requests: Integer
         attr_reader idle_timeout: Float
         attr_reader header_timeout: Float
         attr_reader body_timeout: Float
@@ -154,6 +155,7 @@ module Fuchikoma
         def max_header_bytes=: (Integer value) -> Integer
         def max_headers=: (Integer value) -> Integer
         def max_body=: (Integer value) -> Integer
+        def max_requests=: (Integer value) -> Integer
         def idle_timeout=: (Numeric value) -> Numeric
         def header_timeout=: (Numeric value) -> Numeric
         def body_timeout=: (Numeric value) -> Numeric
@@ -192,7 +194,7 @@ module Fuchikoma
 
         def initialize: (untyped source) -> void
 
-        def wait: () -> void
+        def next_message: () -> void
         def line: (Integer limit, too_long: Integer) -> String
         def bytes: (Integer length) -> String
 
@@ -250,7 +252,7 @@ module Fuchikoma
         OWNED: Array[String]
         BODILESS: Array[Integer]
 
-        def self.serialize: (Integer status, Hash[String, untyped] headers, untyped body, ?head: bool) -> String
+        def self.serialize: (Integer status, Hash[String, untyped] headers, untyped body, ?head: bool, ?close: bool) -> String
 
         private
 
@@ -258,15 +260,37 @@ module Fuchikoma
         def self.collect: (untyped body) -> String
         def self.fields_of: (Hash[String, untyped] headers) -> Array[Array[String]]
         def self.checked: (String name, untyped value) -> String
-        def self.head_section: (Integer status, Array[Array[String]] fields) -> String
+        def self.head_section: (Integer status, Array[Array[String]] fields, bool close) -> String
         def self.length: (String content, untyped head_headers) -> String
       end
 
-      class Handler
+      module KeepAlive
+        def self.request?: (Request request, Integer served, Limits limits) -> bool
+        def self.response?: (untyped headers) -> bool
+
+        private
+
+        def self.close_asked?: (String? value) -> bool
+      end
+
+      module Delivery
+        LINGER: Float
+
         class Expired < StandardError
         end
 
-        LINGER: Float
+        # Set by Handler.
+        @limits: Limits
+
+        private
+
+        def deliver: (untyped socket, String bytes, bool keep) -> bool
+        def linger: (untyped socket) -> void
+        def within: [T] (Float seconds) { () -> T } -> T
+      end
+
+      class Handler
+        include Delivery
 
         @limits: Limits
         @app: ^(Request) -> untyped
@@ -278,15 +302,13 @@ module Fuchikoma
 
         private
 
-        def receive: (untyped socket) -> Request?
+        def exchange: (Server::Connection connection, Reader reader, Integer number) -> bool
+        def receive: (untyped socket, Reader reader) -> Request?
         def started?: (Reader reader) -> bool
         def welcome: (untyped socket, Request request, (Integer | :chunked | nil) framing) -> void
-        def answer: (Request request, bool head) -> String
-        def respond: (Server::Connection connection, Request request) -> void
-        def answer_of: (Task[String] task, bool head) -> String
-        def deliver: (untyped socket, String bytes) -> void
-        def linger: (untyped socket) -> void
-        def within: [T] (Float seconds) { () -> T } -> T
+        def respond: (Server::Connection connection, Request request, bool keep) -> bool
+        def answer: (Request request, bool head, bool keep) -> [String, bool]
+        def answer_of: (Task[[String, bool]] task, bool head, bool keep) -> [String, bool]
       end
     end
 

@@ -7,7 +7,7 @@ module Fuchikoma
     module HTTP
       # Writes a response as bytes. Fuchikoma sets Content-Length and
       # Connection itself, and refuses a header that would break out of its
-      # line. Every response closes its connection for now.
+      # line.
       module Response
         REASONS = {
           200 => "OK", 201 => "Created", 202 => "Accepted", 204 => "No Content",
@@ -29,20 +29,21 @@ module Fuchikoma
 
         class << self
           # The whole response. +body+ answers to +each+ with Strings. With
-          # +head+, for a HEAD request, the body is left out.
+          # +head+, for a HEAD request, the body is left out. With +close+, the
+          # response says that the connection closes after it.
           #
           # @example
           #   require "fuchikoma"
           #
           #   bytes = Fuchikoma::Runtime::HTTP::Response.serialize(200, {}, ["Hello"])
           #   bytes.end_with?("\r\n\r\nHello") # => true
-          def serialize(status, headers, body, head: false)
+          def serialize(status, headers, body, head: false, close: true)
             check_status(status)
             content = collect(body)
             fields = fields_of(headers)
             bodiless = BODILESS.include?(status)
             fields << ["content-length", length(content, head && headers)] unless bodiless
-            bytes = head_section(status, fields)
+            bytes = head_section(status, fields, close)
             head || bodiless ? bytes : bytes << content
           end
 
@@ -78,10 +79,11 @@ module Fuchikoma
             raise ArgumentError, "the value of the header #{name} is not one line of text"
           end
 
-          def head_section(status, fields)
+          def head_section(status, fields, close)
             bytes = "HTTP/1.1 #{status} #{REASONS[status]}\r\n".b
             fields.each { |name, value| bytes << name.to_s << ": " << value.to_s.b << "\r\n" }
-            bytes << "connection: close\r\n\r\n"
+            bytes << "connection: close\r\n" if close
+            bytes << "\r\n"
           end
 
           # For HEAD, an application that sends no body may say the length the

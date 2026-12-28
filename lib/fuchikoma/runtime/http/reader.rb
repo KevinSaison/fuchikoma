@@ -16,10 +16,18 @@ module Fuchikoma
           @reads = 0
         end
 
-        # Waits for something to read. Raises EOFError when the client has
-        # closed instead.
-        def wait
-          fill if @buffer.empty?
+        # Waits for the start of the next message. Raises EOFError when the
+        # client has closed instead.
+        def next_message
+          @reads = 0
+          return unless @buffer.empty?
+
+          # A new String: the old one may have grown to hold a large body, and
+          # the connection may now wait for long.
+          @buffer = String.new(encoding: Encoding::BINARY)
+          # Waiting first: a read holds its block of memory while it waits.
+          @source.wait_readable if @source.respond_to?(:wait_readable)
+          fill
         end
 
         # The next line, without its CR LF. A longer one than +limit+ raises a

@@ -13,10 +13,13 @@ module Fuchikoma
       #                     431.
       # [max_headers]       Number of header lines, default 100. Above it: 431.
       # [max_body]          Bytes, default 1,048,576. Above it: 413.
-      # [idle_timeout]      Seconds to send the first byte, default 60.
+      # [max_requests]      Requests on one connection, default 1,000. The last
+      #                     response closes it.
+      # [idle_timeout]      Seconds to send the first byte of a request, the
+      #                     first or a later one, default 60.
       # [header_timeout]    Seconds to send the whole head after it, default 10.
       # [body_timeout]      Seconds to send the whole body, default 30.
-      # [write_timeout]     Seconds to take the whole response, default 30.
+      # [write_timeout]     Seconds to take each response, default 30.
       #
       # @example
       #   require "fuchikoma"
@@ -27,7 +30,7 @@ module Fuchikoma
       class Limits
         include Settings
 
-        attr_reader :max_request_line, :max_header_bytes, :max_headers, :max_body,
+        attr_reader :max_request_line, :max_header_bytes, :max_headers, :max_body, :max_requests,
                     :idle_timeout, :header_timeout, :body_timeout, :write_timeout
 
         def initialize
@@ -35,6 +38,7 @@ module Fuchikoma
           @max_header_bytes = 32_768
           @max_headers = 100
           @max_body = 1_048_576
+          @max_requests = 1_000
           @idle_timeout = 60.0
           @header_timeout = 10.0
           @body_timeout = 30.0
@@ -55,6 +59,10 @@ module Fuchikoma
 
         def max_body=(value)
           @max_body = positive_integer(:max_body, value)
+        end
+
+        def max_requests=(value)
+          @max_requests = positive_integer(:max_requests, value)
         end
 
         def idle_timeout=(value)

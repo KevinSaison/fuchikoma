@@ -8,7 +8,7 @@ class HttpHandlerTest < Minitest::Test
   include ServerHelper
 
   HTTP = Fuchikoma::Runtime::HTTP
-  HEAD = "POST /p HTTP/1.1\r\nHost: a\r\n"
+  HEAD = "POST /p HTTP/1.1\r\nHost: a\r\nConnection: close\r\n"
 
   def test_a_request_is_answered_and_the_connection_closed
     exchange("#{HEAD}Content-Length: 2\r\n\r\nhi") do |response|

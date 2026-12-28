@@ -32,6 +32,11 @@ class HttpResponseTest < Minitest::Test
     end
   end
 
+  def test_a_connection_that_stays_open_is_not_announced
+    refute_includes Response.serialize(200, {}, ["a"], close: false), "connection:"
+    assert_includes Response.serialize(200, {}, ["a"]), "connection: close\r\n"
+  end
+
   def test_a_header_cannot_break_out_of_its_line
     [{ "x" => "a\r\nset-cookie: b" }, { "x" => "a\0" }, { "x\r\n" => "a" }, { "x y" => "a" }, { "x" => nil.to_a << 1 }]
       .each { |headers| assert_raises(ArgumentError) { Response.serialize(200, headers, []) } }

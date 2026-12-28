@@ -1,18 +1,24 @@
 # frozen_string_literal: true
 
-require "socket"
-require "timeout"
+require_relative "delivery"
+require_relative "keep_alive"
 
 module Fuchikoma
   module Runtime
     module HTTP
-      # Serves one HTTP/1.1 request on a connection of a Server, then closes it.
-      # The block receives the Request and returns a status, a Hash of headers
-      # and a body that answers to +each+. It runs in the task of the request.
+      # Serves the HTTP/1.1 requests of a connection of a Server, one after the
+      # other, in the order they arrive. The block receives the Request and
+      # returns a status, a Hash of headers and a body that answers to +each+.
+      # It runs in the task of the request.
+      #
+      # The connection stays open for the next request unless the client asks to
+      # close, speaks HTTP/1.0, has sent +max_requests+, or the block answers
+      # with a "connection: close" header. It is closed without a word when no
+      # request starts within +idle_timeout+.
       #
       # A request that cannot be served is answered with its status and no
-      # body, without calling the block. An error in the block is reported by
-      # the runtime and answered with 500.
+      # body, without calling the block, and closes the connection. An error in
+      # the block is reported by the runtime and answered with 500.
       #
       # @example
       #   require "fuchikoma"
@@ -27,19 +33,14 @@ module Fuchikoma
       #   Fuchikoma::Runtime.run do
       #     server.start
       #     client = TCPSocket.new("127.0.0.1", listener.addr[1])
-      #     client.write("GET /you HTTP/1.1\r\nHost: localhost\r\n\r\n")
+      #     client.write("GET /you HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
       #     client.read.end_with?("Hello from /you") # => true
       #     client.close
       #     server.stop
       #   end
       #   listener.close
       class Handler
-        # A time limit of this handler, which nothing else raises.
-        class Expired < StandardError
-        end
-        # Seconds left to a client to close after its response.
-        LINGER = 1.0
-        private_constant :Expired, :LINGER
+        include Delivery
 
         def initialize(limits = Limits.new, &app)
           raise ArgumentError, "an HTTP handler needs a block that answers a request" unless app
@@ -50,10 +51,13 @@ module Fuchikoma
 
         # Serves the connection, as the block of a Server.
         def call(connection)
-          request = receive(connection.socket)
-          respond(connection, request) if request
+          reader = Reader.new(connection.socket)
+          served = 0
+          # One call each, so that nothing of a request is held while the
+          # connection waits for the next.
+          served += 1 while exchange(connection, reader, served + 1)
         rescue ParseError => e
-          deliver(connection.socket, Response.serialize(e.status, {}, []))
+          deliver(connection.socket, Response.serialize(e.status, {}, []), false)
         rescue IOError, SystemCallError
           # The client went away. That is not a failure of the server.
         end
@@ -64,9 +68,16 @@ module Fuchikoma
 
         private
 
-        # The request, or nil when the client sent nothing in time.
-        def receive(socket)
-          reader = Reader.new(socket)
+        # Serves the next request. True when another one may follow.
+        def exchange(connection, reader, number)
+          request = receive(connection.socket, reader)
+          return false unless request
+
+          respond(connection, request, KeepAlive.request?(request, number, @limits))
+        end
+
+        # The request, or nil when none was started in time.
+        def receive(socket, reader)
           return unless started?(reader)
 
           request = within(@limits.header_timeout) { Parser.head(reader, @limits) }
@@ -79,7 +90,7 @@ module Fuchikoma
         end
 
         def started?(reader)
-          within(@limits.idle_timeout) { reader.wait }
+          within(@limits.idle_timeout) { reader.next_message }
           true
         rescue Expired
           false
@@ -94,47 +105,24 @@ module Fuchikoma
           within(@limits.write_timeout) { socket.write("HTTP/1.1 100 Continue\r\n\r\n") } if framing
         end
 
-        def respond(connection, request)
+        def respond(connection, request, keep)
           head = request.request_method == "HEAD"
-          task = connection.request { answer(request, head) }
-          deliver(connection.socket, answer_of(task, head))
+          task = connection.request { answer(request, head, keep) }
+          bytes, keep = answer_of(task, head, keep)
+          deliver(connection.socket, bytes, keep)
         end
 
-        def answer(request, head)
+        # The bytes of the response, and whether the connection stays open.
+        def answer(request, head, keep)
           status, headers, body = @app.call(request)
-          Response.serialize(status, headers, body, head: head)
+          keep &&= KeepAlive.response?(headers)
+          [Response.serialize(status, headers, body, head: head, close: !keep), keep]
         end
 
-        def answer_of(task, head)
+        def answer_of(task, head, keep)
           task.wait
         rescue StandardError, ScriptError, SystemStackError
-          Response.serialize(500, {}, [], head: head)
-        end
-
-        def deliver(socket, bytes)
-          within(@limits.write_timeout) { socket.write(bytes) }
-          linger(socket)
-        rescue Expired, IOError, SystemCallError
-          # The client does not take its response: the connection is dropped.
-        end
-
-        # Closing with bytes left unread would reset the connection, and the
-        # client could lose the response. So what it still sends is read away,
-        # up to a point.
-        def linger(socket)
-          socket.close_write
-          left = @limits.max_body
-          within(LINGER) do
-            while left.positive?
-              left -= socket.readpartial(16 * 1024).bytesize
-              sleep(0)
-            end
-          end
-        end
-
-        def within(seconds, &)
-          # Untyped: the signature of Timeout does not forward a block.
-          (_ = Timeout).timeout(seconds, Expired, &)
+          [Response.serialize(500, {}, [], head: head, close: !keep), keep]
         end
       end
     end

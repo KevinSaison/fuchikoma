@@ -27,12 +27,14 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   socket in its own task, and each request made through it in another, up to
   `max_connections`. It does not cancel a request whose client went away, and
   does not yet read `config.runtime`.
-- `Fuchikoma::Runtime::HTTP::Handler`, which reads one HTTP/1.1 request from a
-  connection, calls a block with it and writes the response, then closes.
-  Malformed requests are refused, and sizes and times are limited through
+- `Fuchikoma::Runtime::HTTP::Handler`, which reads the HTTP/1.1 requests of a
+  connection, calls a block with each and writes the response. Malformed requests are refused, and sizes and times are limited through
   `config.runtime.http`, as
-  [ADR 002](docs/adr/002-http1-parsing-and-limits.md) proposes. There is no
-  keep-alive, no streaming and no TLS yet.
+  [ADR 002](docs/adr/002-http1-parsing-and-limits.md) records. There is no
+  streaming and no TLS yet.
+- Keep-alive: a connection serves one request after the other, up to
+  `config.runtime.http.max_requests`, as
+  [ADR 003](docs/adr/003-keep-alive.md) proposes.
 - The default adapter keeps a reference to every fiber that waits: resuming a
   fiber that was garbage-collected crashes Ruby.
 - Known limits of the default adapter: blocking operations are offloaded only
