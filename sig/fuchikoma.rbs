@@ -27,10 +27,17 @@ module Fuchikoma
   class TaskCancelled < Error
   end
 
+  class TaskNotStopped < Error
+  end
+
   module Runtime
     CONTEXT: Symbol
 
-    def self.run: [T] (?on_error: ^(Task[untyped], Exception) -> void) { () -> T } -> T
+    def self.run: [T] (?on_error: ^(Task[untyped], Exception) -> void, ?signals: bool, ?drain_timeout: Integer | Float, ?cancel_grace: Integer | Float) { () -> T } -> T?
+
+    def self.shutdown: () -> void
+
+    def self.on_shutdown: () { () -> void } -> void
 
     def self.spawn: [T] (?name: String?) { () -> T } -> Task[T]
 
@@ -39,10 +46,62 @@ module Fuchikoma
     private
 
     def self.context: () -> Context?
-    def self.drive: [T] (Scheduler::IOEvent scheduler, untyped on_error, ^() -> T block) -> Task[T]
+    def self.running: () -> Context
+    def self.result: [T] (Task[T] root, Shutdown shutdown) -> T?
+    def self.shutdown_config: (Integer | Float drain_timeout, Integer | Float cancel_grace) -> Config
+    def self.drive: [T] (Context loop_context, Signals? signals, ^() -> T block) -> Task[T]
+    def self.run_loop: (Scheduler::IOEvent scheduler) -> bool
+    def self.leave: (Signals? signals) -> void
     def self.without_fast_fallback: [T] () { () -> T } -> T
 
     public
+
+    class Shutdown
+      class GiveUp < Exception
+      end
+
+      MINIMUM_GRACE: Float
+
+      self.@abandoned: Array[Scheduler::IOEvent]
+
+      def self.abandoned: () -> Array[Scheduler::IOEvent]
+
+      @context: Context
+      @drain_timeout: Float
+      @cancel_grace: Float
+      @hooks: Array[^() -> void]
+      @requested: bool
+      @forced: bool
+
+      def initialize: (Context context, drain_timeout: Float, cancel_grace: Float) -> void
+      def forced?: () -> bool
+      def on_request: () { () -> void } -> void
+      def request: () -> void
+
+      private
+
+      def watch: () -> void
+      def supervise: (Task[untyped] root) -> void
+    end
+
+    class Signals
+      NAMES: Array[String]
+
+      @reader: IO
+      @writer: IO
+      @previous: Hash[String, untyped]
+
+      def initialize: () -> void
+      def install: () -> void
+      def watch: (Task[untyped] root, Shutdown shutdown) -> void
+      def close: () -> void
+      def release: () -> void
+
+      private
+
+      def restore: () -> void
+      def in_fiber: () { () -> void } -> void
+    end
 
     class Context
       REPORT: ^(Task[untyped], Exception) -> void
@@ -52,8 +111,12 @@ module Fuchikoma
       @last_id: Integer
 
       attr_reader scheduler: Scheduler::IOEvent
+      attr_reader shutdown: Shutdown
+      attr_reader root: Task[untyped]
 
-      def initialize: (Scheduler::IOEvent scheduler, ^(Task[untyped], Exception) -> void on_error) -> void
+      def initialize: (Scheduler::IOEvent scheduler, ^(Task[untyped], Exception) -> void on_error, Config config) -> void
+
+      def report_unstopped: () -> void
 
       def add: (Task[untyped] task) -> Integer
       def remove: (Integer id) -> Task[untyped]?
@@ -85,7 +148,7 @@ module Fuchikoma
 
       def wait: () -> T
 
-      def join: () -> self
+      def join: (?Float? timeout) -> self
 
       def report: (Exception error) -> void
 
@@ -115,6 +178,7 @@ module Fuchikoma
 
         def adopt: (Task[untyped] child) -> void
         def child_finished: (Task[untyped] child, bool failed) -> void
+        def childless?: () -> bool
         def unobserved_error: () -> Exception?
 
         private
@@ -303,12 +367,12 @@ module Fuchikoma
         private
 
         def exchange: (Server::Connection connection, Reader reader, Integer number) -> bool
-        def receive: (untyped socket, Reader reader) -> Request?
-        def started?: (Reader reader) -> bool
+        def receive: (Server::Connection connection, Reader reader) -> Request?
+        def started?: (Server::Connection connection, Reader reader) -> bool
         def welcome: (untyped socket, Request request, (Integer | :chunked | nil) framing) -> void
         def respond: (Server::Connection connection, Request request, bool keep) -> bool
-        def answer: (Request request, bool head, bool keep) -> [String, bool]
-        def answer_of: (Task[[String, bool]] task, bool head, bool keep) -> [String, bool]
+        def answer: (Server::Connection connection, Request request, bool head, bool keep) -> [String, bool]
+        def answer_of: (Server::Connection connection, Task[[String, bool]] task, bool head, bool keep) -> [String, bool]
       end
     end
 
@@ -324,13 +388,17 @@ module Fuchikoma
       @task: Task[untyped]?
       @acceptor: Task[untyped]?
       @stopping: bool
+      @draining: bool
       @exhausted: bool
+      @connections: Hash[Connection, true]
 
       def initialize: (untyped listener, ?max_connections: Integer) ?{ (Connection) -> void } -> void
 
       def start: () -> self
 
       def stop: () -> void
+
+      def drain: () -> void
 
       def wait: () -> void
 
@@ -341,14 +409,28 @@ module Fuchikoma
       def accept: () -> untyped
       def pause: (Exception error) -> void
       def serve: (Task[untyped] server, untyped socket) -> void
+      def handle: (Connection connection) -> void
       def release: (untyped socket) -> void
 
       class Connection
         attr_reader socket: untyped
 
+        @idle: bool
+        @draining: bool
+
         def initialize: (untyped socket) -> void
 
         def request: [T] () { () -> T } -> Task[T]
+
+        def idle: [T] () { () -> T } -> T
+
+        def draining?: () -> bool
+
+        def drain: () -> void
+
+        private
+
+        def end_reading: () -> void
       end
     end
 

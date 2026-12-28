@@ -12,7 +12,8 @@ module Fuchikoma
     # server stops accepting until one closes; new ones wait in the backlog of
     # the listening socket.
     #
-    # The listening socket belongs to the caller, who closes it.
+    # The listening socket belongs to the caller, who closes it. A shutdown of
+    # the loop calls #drain, which closes it too.
     #
     # @example
     #   require "fuchikoma"
@@ -54,7 +55,9 @@ module Fuchikoma
         # One entry for each open connection.
         @slots = Thread::SizedQueue.new(max_connections)
         @task = @acceptor = nil
-        @stopping = @exhausted = false
+        @stopping = @draining = @exhausted = false
+        @connections = {}
+        @connections.compare_by_identity
       end
 
       # Starts accepting, in a child of the current task, and returns the server.
@@ -62,6 +65,7 @@ module Fuchikoma
         raise Error, "the server was already started" if @task
 
         @task = Runtime.spawn(name: "server") { open_up }
+        Runtime.on_shutdown { drain }
         self
       end
 
@@ -69,6 +73,17 @@ module Fuchikoma
       def stop
         @stopping = true
         @acceptor&.cancel
+      end
+
+      # Stops accepting, closes the listening socket so that new connections are
+      # refused, and asks the open connections to end. An idle one ends at once,
+      # a busy one after its response.
+      def drain
+        @draining = true
+        stop
+        # Else the acceptor closes it, when it no longer waits on it.
+        @listener.close if @acceptor&.finished?
+        @connections.each_key(&:drain)
       end
 
       # Waits until the server has stopped and every connection has ended.
@@ -99,6 +114,8 @@ module Fuchikoma
 
           serve(server, socket)
         end
+      ensure
+        @listener.close if @draining
       end
 
       # The next connection, or nil once the listening socket is closed.
@@ -124,10 +141,18 @@ module Fuchikoma
 
       def serve(server, socket)
         server.spawn(name: "connection", supervised: true) do
-          @handler.call(Connection.new(socket))
+          handle(Connection.new(socket))
         ensure
           release(socket)
         end
+      end
+
+      def handle(connection)
+        @connections[connection] = true
+        connection.drain if @draining
+        @handler.call(connection)
+      ensure
+        @connections.delete(connection)
       end
 
       def release(socket)

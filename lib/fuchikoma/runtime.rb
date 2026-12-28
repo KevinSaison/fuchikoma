@@ -3,6 +3,8 @@
 require "socket"
 
 require_relative "runtime/context"
+require_relative "runtime/shutdown"
+require_relative "runtime/signals"
 require_relative "runtime/task"
 require_relative "runtime/server"
 require_relative "runtime/http"
@@ -27,6 +29,15 @@ module Fuchikoma
       # error and its backtrace are printed, not its message, which may hold
       # private data.
       #
+      # With +signals+, SIGINT and SIGTERM call #shutdown. A second signal is
+      # not taken: it does what it would without Fuchikoma.
+      #
+      # A shutdown gives the tasks +drain_timeout+ seconds to finish, then
+      # cancels them, and gives up +cancel_grace+ seconds later on those that
+      # have not stopped: they are reported with Fuchikoma::TaskNotStopped, and
+      # their +ensure+ blocks do not run. When tasks had to be cancelled, +run+
+      # returns nil.
+      #
       # @example
       #   require "fuchikoma"
       #
@@ -36,11 +47,38 @@ module Fuchikoma
       #     first.wait + second.wait
       #   end
       #   total # => 3
-      def run(on_error: Context::REPORT, &block)
+      def run(on_error: Context::REPORT, signals: false, drain_timeout: Config.new.drain_timeout,
+              cancel_grace: Config.new.cancel_grace, &block)
         raise Error, "a fiber scheduler is already set on this thread" if Fiber.scheduler || context
 
-        root = without_fast_fallback { drive(Scheduler.default, on_error, block) }
-        root.wait
+        config = shutdown_config(drain_timeout, cancel_grace)
+        loop_context = Context.new(Scheduler.default, on_error, config)
+        root = without_fast_fallback { drive(loop_context, signals ? Signals.new : nil, block) }
+        result(root, loop_context.shutdown)
+      end
+
+      # Stops the loop without losing the work in progress: servers stop
+      # accepting and close their idle connections, and the other tasks go on,
+      # within the time limits given to #run. It returns at once.
+      #
+      # @example
+      #   require "fuchikoma"
+      #
+      #   done = Fuchikoma::Runtime.run do
+      #     Fuchikoma::Runtime.shutdown
+      #     sleep(0.1)
+      #     :finished
+      #   end
+      #   done # => :finished
+      def shutdown
+        running.shutdown.request
+      end
+
+      # Calls the block when the loop shuts down.
+      #
+      # @api private
+      def on_shutdown(&)
+        running.shutdown.on_request(&)
       end
 
       # Starts the block as a child of the current task, and returns the Task.
@@ -70,16 +108,56 @@ module Fuchikoma
         Thread.current.thread_variable_get(CONTEXT)
       end
 
-      def drive(scheduler, on_error, block)
-        loop_context = Context.new(scheduler, on_error)
+      def running
+        context || raise(Error, "no loop here: call this inside Fuchikoma::Runtime.run")
+      end
+
+      # What #run gives back. A root task that the shutdown cancelled, or gave
+      # up on, has no value; an error it had raised is still raised.
+      def result(root, shutdown)
+        return root.wait unless shutdown.forced?
+
+        # The cancel of the shutdown hides it from Task#wait.
+        error = root.unobserved_error
+        raise error if error
+      end
+
+      # The two times of a shutdown, checked as the settings are.
+      def shutdown_config(drain_timeout, cancel_grace)
+        config = Config.new
+        config.drain_timeout = drain_timeout
+        config.cancel_grace = cancel_grace
+        config
+      end
+
+      def drive(loop_context, signals, block)
+        scheduler = loop_context.scheduler
         Thread.current.thread_variable_set(CONTEXT, loop_context)
         Fiber.set_scheduler(scheduler)
+        signals&.install
         root = Task.start(loop_context, name: "root", &block)
-        scheduler.run
+        signals&.watch(root, loop_context.shutdown)
+        signals&.release if run_loop(scheduler)
         root
       ensure
+        leave(signals)
+      end
+
+      # True when every fiber ended, false when the loop was given up.
+      def run_loop(scheduler)
+        scheduler.run
+        true
+      rescue Shutdown::GiveUp
+        # Closed first: Ruby would otherwise run the loop again to its end.
+        Shutdown.abandoned << scheduler
+        scheduler.close
+        false
+      end
+
+      def leave(signals)
         # Ruby closes the scheduler here.
         Fiber.set_scheduler(nil)
+        signals&.close
         Thread.current.thread_variable_set(CONTEXT, nil)
       end
 

@@ -15,6 +15,10 @@ module Fuchikoma
   class Cancelled < Exception # rubocop:disable Lint/InheritException
   end
 
+  # Reported for a task that went on after a shutdown cancelled it.
+  class TaskNotStopped < Error
+  end
+
   # Raised by Task#wait when the task was cancelled.
   class TaskCancelled < Error
   end

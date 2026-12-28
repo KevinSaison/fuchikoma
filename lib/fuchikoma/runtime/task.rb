@@ -57,11 +57,12 @@ module Fuchikoma
         @value
       end
 
-      # Waits for the task to finish, however it did, and returns it.
+      # Waits for the task to finish, however it did, for +timeout+ seconds at
+      # most, and returns it.
       #
       # @api private
-      def join
-        @done.pop
+      def join(timeout = nil)
+        @done.pop(timeout: timeout)
         self
       end
 

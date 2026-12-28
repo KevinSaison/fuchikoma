@@ -13,9 +13,11 @@ module Fuchikoma
         warn(["fuchikoma: task #{task.name.inspect} failed with #{error.class}", *error.backtrace].join("\n  "))
       end
 
-      attr_reader :scheduler
+      attr_reader :scheduler, :shutdown, :root
 
-      def initialize(scheduler, on_error)
+      def initialize(scheduler, on_error, config)
+        @shutdown = Shutdown.new(self, drain_timeout: config.drain_timeout, cancel_grace: config.cancel_grace)
+        @root = nil
         @scheduler = scheduler
         @on_error = on_error
         @tasks = {}
@@ -25,6 +27,7 @@ module Fuchikoma
       def add(task)
         id = (@last_id += 1)
         @tasks[id] = task
+        @root ||= task
         id
       end
 
@@ -37,6 +40,13 @@ module Fuchikoma
       end
 
       # An error handler that fails must not stop the loop.
+      # Reports the tasks that hold the others back: those without a child.
+      def report_unstopped
+        @tasks.values.select(&:childless?).each do |task|
+          report(task, TaskNotStopped.new("the task #{task.name.inspect} did not stop when cancelled"))
+        end
+      end
+
       def report(task, error)
         @on_error.call(task, error)
       rescue StandardError => e

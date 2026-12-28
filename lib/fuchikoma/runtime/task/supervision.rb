@@ -21,6 +21,10 @@ module Fuchikoma
         # The error of the task when nothing waited for it, or nil.
         #
         # @api private
+        def childless?
+          @children.empty?
+        end
+
         def unobserved_error
           @error unless @observed
         end

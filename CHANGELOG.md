@@ -35,6 +35,11 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - Keep-alive: a connection serves one request after the other, up to
   `config.runtime.http.max_requests`, as
   [ADR 003](docs/adr/003-keep-alive.md) proposes.
+- Graceful shutdown: `Fuchikoma::Runtime.shutdown`, and SIGINT and SIGTERM with
+  `Runtime.run(signals: true)`. Servers stop accepting and close their idle
+  connections, the other requests are answered, and what remains after
+  `drain_timeout` is cancelled, as
+  [ADR 004](docs/adr/004-graceful-shutdown.md) proposes.
 - The default adapter keeps a reference to every fiber that waits: resuming a
   fiber that was garbage-collected crashes Ruby.
 - Known limits of the default adapter: blocking operations are offloaded only

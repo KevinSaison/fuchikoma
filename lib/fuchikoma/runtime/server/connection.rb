@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "socket"
+
 module Fuchikoma
   module Runtime
     class Server
@@ -9,6 +11,7 @@ module Fuchikoma
 
         def initialize(socket)
           @socket = socket
+          @idle = @draining = false
         end
 
         # Runs the block in a task of its own, a supervised child of the calling
@@ -17,6 +20,40 @@ module Fuchikoma
         # Task#wait, which also gives the value of the block.
         def request(&)
           Runtime.current_task.spawn(name: "request", supervised: true, &).join
+        end
+
+        # Runs a block that waits for the client to start something new, and
+        # returns its value. While the block runs, a shutdown ends the reading
+        # side of the socket: what was already received can be read, then the
+        # end of the stream.
+        def idle
+          @idle = true
+          end_reading if @draining
+          yield
+        ensure
+          @idle = false
+        end
+
+        # Whether the server asked the connection to end. It should then finish
+        # what it is doing and take nothing new.
+        def draining?
+          @draining
+        end
+
+        # Asks the connection to end. Server#drain calls this.
+        #
+        # @api private
+        def drain
+          @draining = true
+          end_reading if @idle
+        end
+
+        private
+
+        def end_reading
+          @socket.shutdown(Socket::SHUT_RD)
+        rescue IOError, SystemCallError
+          # Already closed or reset: there is nothing left to end.
         end
       end
     end

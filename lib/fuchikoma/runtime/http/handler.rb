@@ -70,27 +70,27 @@ module Fuchikoma
 
         # Serves the next request. True when another one may follow.
         def exchange(connection, reader, number)
-          request = receive(connection.socket, reader)
+          request = receive(connection, reader)
           return false unless request
 
           respond(connection, request, KeepAlive.request?(request, number, @limits))
         end
 
         # The request, or nil when none was started in time.
-        def receive(socket, reader)
-          return unless started?(reader)
+        def receive(connection, reader)
+          return unless started?(connection, reader)
 
           request = within(@limits.header_timeout) { Parser.head(reader, @limits) }
           framing = Body.framing(request, @limits)
-          welcome(socket, request, framing)
+          welcome(connection.socket, request, framing)
           request.with(body: within(@limits.body_timeout) { Body.read(reader, framing, @limits) }.freeze,
                        headers: request.headers.freeze)
         rescue Expired
           raise ParseError, 408
         end
 
-        def started?(reader)
-          within(@limits.idle_timeout) { reader.next_message }
+        def started?(connection, reader)
+          within(@limits.idle_timeout) { connection.idle { reader.next_message } }
           true
         rescue Expired
           false
@@ -107,21 +107,22 @@ module Fuchikoma
 
         def respond(connection, request, keep)
           head = request.request_method == "HEAD"
-          task = connection.request { answer(request, head, keep) }
-          bytes, keep = answer_of(task, head, keep)
+          task = connection.request { answer(connection, request, head, keep) }
+          bytes, keep = answer_of(connection, task, head, keep)
           deliver(connection.socket, bytes, keep)
         end
 
         # The bytes of the response, and whether the connection stays open.
-        def answer(request, head, keep)
+        def answer(connection, request, head, keep)
           status, headers, body = @app.call(request)
-          keep &&= KeepAlive.response?(headers)
+          keep &&= !connection.draining? && KeepAlive.response?(headers)
           [Response.serialize(status, headers, body, head: head, close: !keep), keep]
         end
 
-        def answer_of(task, head, keep)
+        def answer_of(connection, task, head, keep)
           task.wait
         rescue StandardError, ScriptError, SystemStackError
+          keep &&= !connection.draining?
           [Response.serialize(500, {}, [], head: head, close: !keep), keep]
         end
       end
