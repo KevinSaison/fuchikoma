@@ -4,7 +4,7 @@
 |-------|-------|
 | Status | Accepted |
 | Date | 2026-12-27 |
-| Decided by | Pending |
+| Decided by | Kevin Saison |
 
 ## Context
 

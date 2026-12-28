@@ -35,6 +35,6 @@ a table of current facts is not a change of decision.
 |-----|-------|--------|------|
 | [001](001-ruby-version-policy.md) | Ruby version policy | Accepted | 2026-12-17 |
 | [002](002-http1-parsing-and-limits.md) | HTTP/1.1 parsing and default limits | Accepted | 2026-12-27 |
-| [003](003-keep-alive.md) | HTTP/1.1 persistent connections | Proposed | 2026-12-27 |
-| [004](004-graceful-shutdown.md) | Graceful shutdown | Proposed | 2026-12-28 |
+| [003](003-keep-alive.md) | HTTP/1.1 persistent connections | Accepted | 2026-12-27 |
+| [004](004-graceful-shutdown.md) | Graceful shutdown | Accepted | 2026-12-28 |
 | [005](005-rack-adapter.md) | The Rack 3 adapter | Proposed | 2026-12-28 |
