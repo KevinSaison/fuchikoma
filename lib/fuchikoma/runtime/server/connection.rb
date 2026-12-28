@@ -34,6 +34,15 @@ module Fuchikoma
           @idle = false
         end
 
+        # The Addrinfo of the client, and the one it connected to.
+        def remote_address
+          @remote_address ||= @socket.remote_address
+        end
+
+        def local_address
+          @local_address ||= @socket.local_address
+        end
+
         # Whether the server asked the connection to end. It should then finish
         # what it is doing and take nothing new.
         def draining?

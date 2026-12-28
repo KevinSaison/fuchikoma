@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "ipaddr"
+
 module Fuchikoma
   module Runtime
     module HTTP
@@ -11,8 +13,9 @@ module Fuchikoma
         # No space before the colon, and no line that continues the one before.
         FIELD_LINE = /\A(#{TOKEN}):([\t -~\x80-\xFF]*)\z/n
         ABSOLUTE = %r{\Ahttps?://([^/?]+)(.*)\z}ni
-        # A host name, an IPv4 address or a bracketed IPv6 one, and a port.
-        AUTHORITY = /\A(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9\-._~%!$&'()*+,;=]*)(:\d*)?\z/n
+        # A host name, an IPv4 address or a bracketed IPv6 one, and a port, as
+        # RFC 3986 writes them.
+        AUTHORITY = /\A(?:\[(?<ipv6>[0-9A-Fa-f:.]+)\]|(?:%\h\h|[A-Za-z0-9\-._~!$&'()*+,;=])*)(?::\d*)?\z/n
         private_constant :TOKEN, :REQUEST_LINE, :FIELD_LINE, :ABSOLUTE, :AUTHORITY
 
         class << self
@@ -24,7 +27,7 @@ module Fuchikoma
             check_host(headers, version)
             headers["host"] = authority if authority
             Request.new(request_method: method, path: path, query: query, version: version,
-                        headers: headers, body: "")
+                        headers: headers, body: "", remote_address: nil, local_address: nil)
           end
 
           # The header or trailer lines, up to the empty one.
@@ -82,7 +85,7 @@ module Fuchikoma
           def absolute_target(target)
             match = ABSOLUTE.match(target) or raise ParseError, 400
             authority = match[1].to_s
-            raise ParseError, 400 unless AUTHORITY.match?(authority)
+            raise ParseError, 400 unless authority?(authority)
 
             rest = match[2].to_s
             rest = "/#{rest}" unless rest.start_with?("/")
@@ -98,7 +101,17 @@ module Fuchikoma
           def check_host(headers, version)
             host = headers["host"]
             raise ParseError, 400 if host.nil? && version == "1.1"
-            raise ParseError, 400 if host && !AUTHORITY.match?(host)
+            raise ParseError, 400 if host && !authority?(host)
+          end
+
+          def authority?(value)
+            match = AUTHORITY.match(value)
+            return false unless match
+
+            address = match[:ipv6]
+            !address || IPAddr.new(address.to_s).ipv6?
+          rescue IPAddr::Error
+            false
           end
         end
       end

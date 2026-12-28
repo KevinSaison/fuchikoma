@@ -14,7 +14,8 @@ module Fuchikoma
         # bytes of max_body. Each chunk costs time, however small it is.
         CHUNKS = 1_024
         CHUNK_SIZE = 64
-        private_constant :LENGTH, :CHUNK_LINE, :MAX_CHUNK_LINE, :CHUNKS, :CHUNK_SIZE
+        EMPTY = "".b.freeze
+        private_constant :LENGTH, :CHUNK_LINE, :MAX_CHUNK_LINE, :CHUNKS, :CHUNK_SIZE, :EMPTY
 
         class << self
           # The number of bytes to come, :chunked, or nil when there is no body.
@@ -33,7 +34,7 @@ module Fuchikoma
 
           def read(reader, framing, limits)
             case framing
-            when nil then ""
+            when nil then EMPTY
             when Integer then reader.bytes(framing)
             else read_chunks(reader, limits)
             end

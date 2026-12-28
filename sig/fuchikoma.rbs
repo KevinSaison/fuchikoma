@@ -243,10 +243,12 @@ module Fuchikoma
         attr_reader version: String
         attr_reader headers: Hash[String, String]
         attr_reader body: String
+        attr_reader remote_address: Addrinfo?
+        attr_reader local_address: Addrinfo?
 
-        def self.new: (request_method: String, path: String, query: String, version: String, headers: Hash[String, String], body: String) -> Request
+        def self.new: (request_method: String, path: String, query: String, version: String, headers: Hash[String, String], body: String, remote_address: Addrinfo?, local_address: Addrinfo?) -> Request
 
-        def with: (?headers: Hash[String, String], ?body: String) -> Request
+        def with: (?headers: Hash[String, String], ?body: String, ?remote_address: Addrinfo?, ?local_address: Addrinfo?) -> Request
       end
 
       class Reader
@@ -287,6 +289,7 @@ module Fuchikoma
         def self.split_target: (String method, String target) -> [String, String, String?]
         def self.absolute_target: (String target) -> [String, String, String?]
         def self.path_and_query: (String target) -> [String, String]
+        def self.authority?: (String value) -> bool
         def self.check_host: (Hash[String, String] headers, String version) -> void
       end
 
@@ -296,6 +299,7 @@ module Fuchikoma
         MAX_CHUNK_LINE: Integer
         CHUNKS: Integer
         CHUNK_SIZE: Integer
+        EMPTY: String
 
         def self.framing: (Request request, Limits limits) -> (Integer | :chunked | nil)
         def self.read: (Reader reader, (Integer | :chunked | nil) framing, Limits limits) -> String
@@ -353,6 +357,55 @@ module Fuchikoma
         def within: [T] (Float seconds) { () -> T } -> T
       end
 
+      class RackAdapter
+        @app: untyped
+
+        def initialize: (untyped app) -> void
+        def call: (Request request) -> [untyped, untyped, Array[String]]
+        def to_proc: () -> ^(Request) -> [untyped, untyped, Array[String]]
+
+        private
+
+        def read: (untyped body, StringIO input) -> String
+        def stream: (untyped body, StringIO input) -> String
+        def sendable: (untyped headers) -> untyped
+
+        module Environment
+          SPECIAL: Array[String]
+          HOST: Regexp
+
+          def self.build: (Request request) -> Hash[String, untyped]
+
+          private
+
+          def self.variables: (Request request) -> Hash[String, untyped]
+          def self.add_server: (Hash[String, untyped] env, Request request) -> void
+          def self.add_content: (Hash[String, untyped] env, Request request) -> void
+          def self.add_headers: (Hash[String, untyped] env, Hash[String, String] headers) -> void
+          def self.ip_of: (Addrinfo? address) -> String?
+          def self.named: (String? host) -> [String, String]
+          def self.connected: (Addrinfo? address) -> [String, String]
+        end
+
+        class Stream
+          attr_reader written: String
+
+          @input: StringIO
+          @read_closed: bool
+          @write_closed: bool
+
+          def initialize: (StringIO input) -> void
+          def read: (?Integer? length, ?String buffer) -> String?
+          def write: (*untyped parts) -> Integer
+          def <<: (untyped part) -> self
+          def flush: () -> self
+          def close_read: () -> nil
+          def close_write: () -> nil
+          def close: () -> nil
+          def closed?: () -> bool
+        end
+      end
+
       class Handler
         include Delivery
 
@@ -368,6 +421,7 @@ module Fuchikoma
 
         def exchange: (Server::Connection connection, Reader reader, Integer number) -> bool
         def receive: (Server::Connection connection, Reader reader) -> Request?
+        def complete: (Server::Connection connection, Request request, String body) -> Request
         def started?: (Server::Connection connection, Reader reader) -> bool
         def welcome: (untyped socket, Request request, (Integer | :chunked | nil) framing) -> void
         def respond: (Server::Connection connection, Request request, bool keep) -> bool
@@ -417,6 +471,8 @@ module Fuchikoma
 
         @idle: bool
         @draining: bool
+        @remote_address: Addrinfo?
+        @local_address: Addrinfo?
 
         def initialize: (untyped socket) -> void
 
@@ -425,6 +481,10 @@ module Fuchikoma
         def idle: [T] () { () -> T } -> T
 
         def draining?: () -> bool
+
+        def remote_address: () -> Addrinfo
+
+        def local_address: () -> Addrinfo
 
         def drain: () -> void
 

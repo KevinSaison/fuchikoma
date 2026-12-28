@@ -83,10 +83,14 @@ module Fuchikoma
           request = within(@limits.header_timeout) { Parser.head(reader, @limits) }
           framing = Body.framing(request, @limits)
           welcome(connection.socket, request, framing)
-          request.with(body: within(@limits.body_timeout) { Body.read(reader, framing, @limits) }.freeze,
-                       headers: request.headers.freeze)
+          complete(connection, request, within(@limits.body_timeout) { Body.read(reader, framing, @limits) })
         rescue Expired
           raise ParseError, 408
+        end
+
+        def complete(connection, request, body)
+          request.with(body: body.freeze, headers: request.headers.freeze,
+                       remote_address: connection.remote_address, local_address: connection.local_address)
         end
 
         def started?(connection, reader)

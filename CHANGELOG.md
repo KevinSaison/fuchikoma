@@ -40,6 +40,10 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   connections, the other requests are answered, and what remains after
   `drain_timeout` is cancelled, as
   [ADR 004](docs/adr/004-graceful-shutdown.md) proposes.
+- `Fuchikoma::Runtime::HTTP::RackAdapter`, which runs a Rack 3 application
+  behind the handler, as [ADR 005](docs/adr/005-rack-adapter.md) proposes. A
+  response is read whole before it is sent, and there is no hijacking or
+  WebSocket.
 - The default adapter keeps a reference to every fiber that waits: resuming a
   fiber that was garbage-collected crashes Ruby.
 - Known limits of the default adapter: blocking operations are offloaded only

@@ -88,6 +88,7 @@ They are declared in the `Gemfile`.
 | Gem | Purpose |
 |-----|---------|
 | `minitest` | Test framework for the project's own suite |
+| `rack` | `Rack::Lint`, to check the Rack adapter against the specification |
 | `rake` | Task runner for tests, RuboCop and Steep |
 | `rbs` | Type signatures for the public API |
 | `steep` | Type checker run in CI |

@@ -51,6 +51,15 @@ class HttpParserTest < Minitest::Test
     assert_equal 505, status_of("GET / HTTP/2.0\r\nHost: a\r\n\r\n")
   end
 
+  def test_the_host_is_an_authority
+    ["a%41:80", "[::1]", "127.0.0.1", "a_b.c~d", ":80"].each do |host|
+      assert_equal :accepted, status_of("GET / HTTP/1.1\r\nHost: #{host}\r\n\r\n"), host
+    end
+    ["a%zz", "a%", "[1]", "[::g]", "a b"].each do |host|
+      assert_equal 400, status_of("GET / HTTP/1.1\r\nHost: #{host}\r\n\r\n"), host
+    end
+  end
+
   def test_the_sizes_of_the_head_are_limited
     limits = tight_limits
 
