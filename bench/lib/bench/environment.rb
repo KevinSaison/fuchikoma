@@ -70,7 +70,7 @@ module Bench
     private
 
     def median_line(app, scenario, rates)
-      format("%<app>-8s %<scenario>-14s median %<rate>d requests/s over %<count>d run(s)",
+      format("%<app>-9s %<scenario>-14s median %<rate>d requests/s over %<count>d run(s)",
              app:, scenario:, rate: rates[rates.size / 2].round, count: rates.size)
     end
   end

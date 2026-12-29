@@ -66,17 +66,22 @@ The check sees only responses. It cannot tell that 10,000 routes are declared
 rather than one pattern that matches them all, or that a `hello` or `json` body
 is cached. Reading the application's code is what enforces those two rules.
 
-## Reference applications
+## Applications
 
-One application per framework in `bench/apps/`, each with its own `Gemfile`
-that pins exact versions: Rails 8.1.4.1 (API only), Rage 1.29.1, Roda 3.110.0
-and Hanami 3.0.3. They are not part of the gem and need Ruby 4.0 or 3.4 and
-Bundler. `bench/apps/shared.rb` holds what is identical in all four: the JSON
-records, the upstream call and the body of a route.
+One application per framework in `bench/apps/`, each with its own `Gemfile`.
+The four reference applications pin exact versions: Rails 8.1.4.1 (API only),
+Rage 1.29.1, Roda 3.110.0 and Hanami 3.0.3. They are not part of the gem and
+need Ruby 4.0 or 3.4 and Bundler. `bench/apps/shared.rb` holds what is identical
+in all four: the JSON records, the upstream call and the body of a route.
+
+The fifth, `bench/apps/fuchikoma`, runs the Fuchikoma of the working tree and
+serves `hello` only. `bin/conform` and `bin/run` skip the other scenarios for
+it. What its figure does not tell is in
+[METHODOLOGY.md](METHODOLOGY.md#what-the-fuchikoma-figure-is-and-is-not).
 
 ```sh
 ruby bench/bin/serve roda                 # production mode on 127.0.0.1:3000
-ruby bench/bin/conform                    # all four, every scenario
+ruby bench/bin/conform                    # all five, the scenarios they serve
 ruby bench/bin/conform rails rage         # only these
 ```
 
@@ -84,7 +89,7 @@ ruby bench/bin/conform rails rage         # only these
 It starts every application twice, because `routes_10k` needs its own process.
 The first `bundle install` of each application needs network access.
 
-Settings, the same for everyone (override them with environment variables):
+Settings (override them with environment variables):
 
 | Variable        | Default     | Meaning                                         |
 | --------------- | ----------- | ----------------------------------------------- |
@@ -99,7 +104,7 @@ Choices made, each of which can be argued with:
 - **Servers.** Rails, Roda and Hanami run on Puma 8.1.4 with the same
   `bench/apps/puma.rb`. Rage runs on its own server, Iodine, which is what its
   documentation does.
-- **YJIT is on** for all four, and production mode cannot be changed.
+- **YJIT is on** for all of them, and production mode cannot be changed.
 - **Logging** is at `warn`, so nothing is written per request. Rails still logs
   a stack trace for each unknown path, which only the check requests.
 - **Upstream calls** open a new connection each time, with `Net::HTTP`, in all
@@ -199,7 +204,8 @@ of each application (from its `Gemfile.lock`) and one entry per measurement.
 ## Docker
 
 `bench/docker/` builds an image with Ruby 4.0.10, wrk 4.2.0 and the gems of the
-four applications. The arguments after `bench` are the options of `bin/run`:
+applications, with the sources of Fuchikoma. The arguments after `bench` are the
+options of `bin/run`:
 
 ```sh
 BENCH_COMMIT=$(git rev-parse HEAD) docker compose -f bench/docker/compose.yml \

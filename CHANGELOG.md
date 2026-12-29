@@ -10,6 +10,10 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ### Added
 
+- Fuchikoma in the `hello` scenario of the benchmark harness, in
+  `bench/apps/fuchikoma/`, and in no other scenario yet. It has no router, so
+  its figure does not compare a framework with a framework. The methodology is
+  now version 2. No report has been published.
 - `require "fuchikoma"`, with `Fuchikoma::Application` and a typed
   configuration object. `config.runtime` holds the six settings of
   [RFC 001](rfcs/001-fiber-runtime.md) with its defaults, and a wrong value

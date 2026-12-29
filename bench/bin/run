@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Measures the reference applications and writes bench/results/<date>/results.json.
-# Usage: ruby bench/bin/run [options] [rails|rage|roda|hanami...]
+# Measures the applications and writes bench/results/<date>/results.json.
+# Usage: ruby bench/bin/run [options] [rails|rage|roda|hanami|fuchikoma...]
 # Needs wrk (https://github.com/wg/wrk, set WRK if it is not on the PATH), Linux
 # and `bundle install` run in each bench/apps/NAME.
 
@@ -32,11 +32,16 @@ abort parser.help unless (names - Bench::APPS.keys).empty? &&
                          (options[:scenarios] - Bench::PROFILES.keys).empty? &&
                          options.values_at(:runs, :duration, :workers, :threads).all?(&:positive?)
 
+apps = Bench::APPS.values_at(*names)
+if apps.none? { |app| options[:scenarios].any? { |scenario| app.serves?(scenario) } }
+  abort "nothing to measure: #{names.join(", ")} serves none of #{options[:scenarios].join(", ")}"
+end
+
 output = options[:output] || File.expand_path("../results/#{Time.now.utc.strftime("%Y%m%dT%H%M%SZ")}", __dir__)
 settings = Bench::Settings.new(**options.slice(:runs, :scenarios, :workers, :threads, :cpus), output:)
 load = Bench::Load.new(**options.slice(:duration, :warmup, :timeout), cpus: options[:cpus]["load"])
 begin
-  passed = Bench::Run.new(apps: Bench::APPS.values_at(*names), settings:, load:).call
+  passed = Bench::Run.new(apps:, settings:, load:).call
 rescue Bench::Error, Bench::Servers::Error => e
   abort e.message
 end

@@ -11,7 +11,7 @@ module Bench
       # The gems that name the versions being compared, by application.
       KEY_GEMS = {
         "rails" => %w[rails puma], "rage" => %w[rage-rb iodine], "roda" => %w[roda puma],
-        "hanami" => %w[hanami hanami-router hanami-action puma]
+        "hanami" => %w[hanami hanami-router hanami-action puma], "fuchikoma" => %w[fuchikoma io-event]
       }.freeze
 
       # +measured+ is a Row that has a result, for the durations, or nil.

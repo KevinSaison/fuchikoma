@@ -69,6 +69,7 @@ module Bench
     end
 
     def measure(app, scenario, index)
+      return unless app.serves?(scenario)
       return if @broken.include?([app.name, scenario])
 
       entry = { "app" => app.name, "scenario" => scenario, "run" => index }

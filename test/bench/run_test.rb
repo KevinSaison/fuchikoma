@@ -42,11 +42,13 @@ class BenchRunTest < Minitest::Test
     server.addr[1].tap { server.close }
   end
 
-  def execute(dir, load:, runs: 2, scenarios: %w[hello json], klass: FakeRun)
+  # +given+ may hold the class of the run as +klass+, and its +apps+.
+  def execute(dir, load:, runs: 2, scenarios: %w[hello json], **given)
     settings = Bench::Settings.new(runs:, scenarios:, workers: 1, threads: 5, cpus: {}, output: dir)
     out = StringIO.new
-    passed = klass.new(apps: [Bench::APPS["roda"], Bench::APPS["rage"]], settings:, load:, out:,
-                       ports: [free_port, free_port]).call
+    apps = given.fetch(:apps) { Bench::APPS.values_at("roda", "rage") }
+    run = given.fetch(:klass, FakeRun).new(apps:, settings:, load:, out:, ports: [free_port, free_port])
+    passed = run.call
     [passed, out.string, JSON.parse(File.read(File.join(dir, "results.json")))]
   end
 
@@ -60,6 +62,18 @@ class BenchRunTest < Minitest::Test
                     "2 roda hello", "2 roda json", "2 rage hello", "2 rage json"], order
       assert_match(%r{roda\s+hello\s+median \d+ requests/s over 2 run}, text)
       assert_includes text, "results:"
+    end
+  end
+
+  def test_an_application_is_measured_only_on_the_scenarios_it_serves
+    Dir.mktmpdir do |dir|
+      load = FakeLoad.new
+      apps = [Bench::APPS["fuchikoma"]]
+      passed, _, document = execute(dir, load:, runs: 1, apps:)
+
+      assert passed
+      assert_equal %w[hello], load.measured
+      assert_equal(%w[fuchikoma], document["results"].map { |result| result["app"] })
     end
   end
 

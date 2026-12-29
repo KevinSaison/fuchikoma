@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Starts the upstream and each reference application, and checks all scenarios.
-# Usage: ruby bench/bin/conform [rails|rage|roda|hanami...]
+# Starts the upstream and each application, and checks the scenarios it serves.
+# Usage: ruby bench/bin/conform [rails|rage|roda|hanami|fuchikoma...]
 
 require "rbconfig"
 require_relative "../lib/bench/apps"
@@ -32,8 +32,10 @@ passed = with_server(UPSTREAM_PORT, {}, "upstream", UPSTREAM_PORT.to_s) do
   names.map do |name|
     puts "== #{name}"
     $stdout.flush
-    plain = check(name, { "BENCH_SCENARIO" => nil }, "hello", "json", "slow_upstream")
-    routes = check(name, { "BENCH_SCENARIO" => "routes_10k" }, "routes_10k")
+    scenarios = Bench::APPS.fetch(name).scenarios
+    plain = check(name, { "BENCH_SCENARIO" => nil }, *(scenarios - ["routes_10k"]))
+    routes = !scenarios.include?("routes_10k") ||
+             check(name, { "BENCH_SCENARIO" => "routes_10k" }, "routes_10k")
     plain && routes
   end
 end

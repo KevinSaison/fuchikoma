@@ -118,7 +118,8 @@ module Bench
     def setup = Setup.new(@latest, @summary.values.flatten.find(&:rps)).html
 
     def limits
-      items = LIMITS.map { |text| "<li>#{h(text)}</li>" }.join("\n")
+      texts = @summary.values.flatten.any? { |row| row.app == "fuchikoma" } ? [FUCHIKOMA_LIMIT, *LIMITS] : LIMITS
+      items = texts.map { |text| "<li>#{h(text)}</li>" }.join("\n")
       section("What these figures do not tell you", "<ul>\n#{items}\n</ul>")
     end
 

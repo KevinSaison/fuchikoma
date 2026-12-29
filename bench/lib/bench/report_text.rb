@@ -25,6 +25,11 @@ module Bench
       "A few runs give a median and a range. They do not give a confidence interval."
     ].freeze
 
+    # Added when the document measured Fuchikoma.
+    FUCHIKOMA_LIMIT = "Fuchikoma is the framework this harness belongs to. It has no router yet: its hello " \
+                      "application compares the path itself, which is less work than the other frameworks do, " \
+                      "so its figure does not compare a framework with a framework."
+
     COLUMNS = '<thead><tr><th>Application</th><th class="n">Requests/s</th><th></th>' \
               '<th class="n">Range over runs</th><th class="n">p99 latency</th><th class="n">Memory</th>' \
               '<th class="n">Runs</th></tr></thead>'

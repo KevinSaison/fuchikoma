@@ -1,24 +1,23 @@
 # Benchmark methodology
 
-Methodology version 1. This file says how the harness in `bench/` measures,
+Methodology version 2. This file says how the harness in `bench/` measures,
 which rules a published report must follow, and how to reproduce one. It
 describes what the code does today; where a rule is a choice and not a fact, it
 says so. `bench/README.md` is the reference for the commands and the contract of
 each scenario.
 
-Fuchikoma does not appear in the harness yet, because it has no runtime yet. The
-reports made until it does compare the four reference applications, and say
-nothing about Fuchikoma.
+Since version 2 of this methodology, Fuchikoma appears in one scenario, `hello`.
+It says nothing about Fuchikoma on the other three.
 
 ## What the benchmarks are for
 
 The harness exists so that no speed claim about Fuchikoma is made without
 numbers anyone can reproduce. Its first report puts Rails, Rage, Roda and Hanami
 side by side on four scenarios: `hello`, `json`, `slow_upstream` and
-`routes_10k`. When Fuchikoma can answer requests, it is added to the same
-scenarios with the same rules, `hello` first.
+`routes_10k`. Fuchikoma joins them one scenario at a time, with the same rules,
+as it gets what each one needs.
 
-A report shows how four applications written for this harness behaved on one
+A report shows how applications written for this harness behaved on one
 machine, under one load, on one day. It does not rank the frameworks, and it is
 not advice on which to choose. Real applications spend their time elsewhere.
 
@@ -29,7 +28,7 @@ not advice on which to choose. Real applications spend their time elsewhere.
   the serial numbers of the upstream. A measurement is made only on a process
   that passed the check.
 - **Same work.** `bench/apps/shared.rb` holds the JSON records, the upstream call
-  and the route bodies, so the four applications differ only in how their
+  and the route bodies, so the four reference applications differ only in how their
   framework receives a request and renders a response.
 - **No caching** of bodies or upstream answers, and no precomputed responses. The
   check cannot see this; reading the code is what enforces it.
@@ -52,6 +51,27 @@ These applications were written by the maintainer with the help of Claude, and
 nobody else has read them yet. Anyone who thinks one is written unfairly against its framework should
 open an issue; a correction changes the methodology version only if it changes
 what is measured.
+
+### What the Fuchikoma figure is, and is not
+
+The application is `bench/apps/fuchikoma/server.rb`. It runs on Fuchikoma's own
+server and HTTP handler, from the working tree of the commit that
+`results.json` names, with the default limits.
+
+- **It does less work than the others.** Fuchikoma has no router, controller or
+  middleware yet. The block compares the path itself and returns an Array. The
+  other four go through their framework's routing. A higher rate or a smaller
+  memory is expected from that alone, and is not a result about frameworks.
+- **It is not measured through Rack.** The Rack adapter of Fuchikoma is not part
+  of this scenario.
+- **It runs one request per fiber in one process**, and has no thread setting:
+  `BENCH_THREADS` does not apply, and a run with `BENCH_WORKERS` above 1 fails.
+- **It closes a connection after 1,000 requests**, its default. Puma does after
+  999, its own.
+- **The `io-event` selector depends on the machine**: `io_uring` where it was
+  compiled in, else `epoll` on Linux. The application prints it in its log,
+  `results.json` does not hold it, and two machines that differ there do not
+  measure the same code. The Docker image installs no `liburing`.
 
 ## What a measurement is
 
@@ -133,8 +153,11 @@ not compute a confidence interval, and three runs would not give a reliable one.
 
 A report is published only if it meets all of these:
 
-1. All four applications, all four scenarios, at least **3 runs** each, with the
-   defaults of `bench/bin/run` or a stated reason for each difference.
+1. The four reference applications on all four scenarios, and Fuchikoma on those
+   it serves, at least **3 runs** each, with the defaults of `bench/bin/run` or a
+   stated reason for each difference. A report that shows Fuchikoma says beside
+   its figure what "What the Fuchikoma figure is, and is not" says, and names the
+   selector.
 2. No `error` entry, and every measurement `clean`.
 3. The application, wrk and the upstream **pinned to three different CPUs**
    (`--app-cpus`, `--load-cpus`, `--upstream-cpus`), on a machine that has at
@@ -186,7 +209,7 @@ its CPU numbers are then those of the virtual machine of Docker Desktop.
 
 ### With Docker
 
-The image holds Ruby 4.0.10, wrk 4.2.0 and the gems of the four applications.
+The image holds Ruby 4.0.10, wrk 4.2.0 and the gems of the applications.
 It is built from the repository, so use the commit of the report:
 
 ```sh
@@ -214,17 +237,17 @@ git clone --depth 1 --branch 4.2.0 https://github.com/wg/wrk /tmp/wrk
 make -C /tmp/wrk -j"$(nproc)"
 export WRK=/tmp/wrk/wrk
 
-for app in rails rage roda hanami; do
+for app in rails rage roda hanami fuchikoma; do
   BUNDLE_GEMFILE=bench/apps/$app/Gemfile bundle install
 done
-ruby bench/bin/conform                    # all four applications, every scenario
+ruby bench/bin/conform                    # every application, the scenarios it serves
 ruby bench/bin/run --runs 3 --duration 30 --warmup 10 \
   --app-cpus 0 --load-cpus 1 --upstream-cpus 2
 ```
 
-A full default run is 4 applications × 4 scenarios × 3 runs × 40 seconds
-(warm-up and measure), which is 32 minutes of load, plus the start of 48
-processes. Plan for about 40 minutes.
+A full default run is 4 applications × 4 scenarios, plus 1 for Fuchikoma, × 3
+runs × 40 seconds (warm-up and measure), which is 34 minutes of load, plus the
+start of 51 processes. Plan for about 40 minutes.
 
 ### The report page
 

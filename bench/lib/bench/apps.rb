@@ -2,10 +2,17 @@
 
 # The benchmark harness.
 module Bench
-  # A reference application and how to start it.
+  # The scenarios of bench/README.md.
+  SCENARIO_NAMES = %w[hello json slow_upstream routes_10k].freeze
+
+  # A reference application, how to start it and the scenarios it serves.
   #
   #   Bench::APPS.fetch("roda").command # => ["bundle", "exec", "puma", ...]
-  App = Data.define(:name, :command) do
+  App = Data.define(:name, :command, :scenarios) do
+    def initialize(name:, command:, scenarios: SCENARIO_NAMES) = super
+
+    def serves?(scenario) = scenarios.include?(scenario)
+
     def directory = File.expand_path("../../apps/#{name}", __dir__)
 
     # The settings every application gets. A variable set in +given+ wins, except
@@ -36,6 +43,12 @@ module Bench
   puma = ["bundle", "exec", "puma", "-C", "../puma.rb", "config.ru"].freeze
   rage = ["sh", "-c", 'exec bundle exec rage server -p "$PORT" -b "$BENCH_HOST"'].freeze
 
-  APPS = { "rails" => puma, "rage" => rage, "roda" => puma, "hanami" => puma }
-         .to_h { |name, command| [name, App.new(name:, command:)] }.freeze
+  APPS = [
+    App.new(name: "rails", command: puma),
+    App.new(name: "rage", command: rage),
+    App.new(name: "roda", command: puma),
+    App.new(name: "hanami", command: puma),
+    # Fuchikoma joins the other scenarios as it gets what they need.
+    App.new(name: "fuchikoma", command: ["bundle", "exec", "ruby", "server.rb"].freeze, scenarios: %w[hello].freeze)
+  ].to_h { |app| [app.name, app] }.freeze
 end

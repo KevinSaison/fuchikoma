@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+# The working tree, so that what is measured is the commit that results.json names.
+gem "fuchikoma", path: "../../.."
+gem "io-event", "1.22.3"

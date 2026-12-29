@@ -65,6 +65,13 @@ class BenchReportTest < Minitest::Test
     assert_includes page(document), "slow_upstream depends on the thread count"
   end
 
+  def test_a_report_that_measured_fuchikoma_says_what_its_figure_is_not
+    entry = { "app" => "fuchikoma", "scenario" => "hello", "run" => 1, "error" => "did not start" }
+
+    refute_includes page(document), "no router"
+    assert_includes page(document(extra: [entry])), "no router"
+  end
+
   def test_history_needs_two_runs_and_marks_other_machines
     assert_nil page(document)["History"]
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Runs a reference application in production mode.
-# Usage: ruby bench/bin/serve rails|rage|roda|hanami
+# Runs an application of bench/apps in production mode.
+# Usage: ruby bench/bin/serve rails|rage|roda|hanami|fuchikoma
 # See bench/README.md for the environment variables.
 
 require "securerandom"
