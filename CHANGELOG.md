@@ -19,6 +19,11 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   default adapter on `io-event` and contract tests that another adapter can
   include. `io-event` is the first runtime dependency. An application does not
   use the scheduler yet.
+- `Fuchikoma::Testing.run`, from `require "fuchikoma/testing"`: the loop on a
+  deterministic scheduler, where a seed orders the ready fibers and time is
+  virtual, as [ADR 006](docs/adr/006-deterministic-test-scheduler.md)
+  proposes. `Runtime.run` takes a `scheduler:`. There is no RSpec or request
+  helper.
 - Supervised tasks, as [RFC 001](rfcs/001-fiber-runtime.md) describes them:
   `Fuchikoma::Runtime.run` starts the loop, `Fuchikoma::Runtime.spawn` starts a
   child task, and a task can be waited for and cancelled. `offload`, the stall

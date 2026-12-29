@@ -32,6 +32,22 @@ class IO
 
     class Selector
       def self.new: (Fiber loop) -> untyped
+
+      class Select
+        attr_reader loop: Fiber
+
+        def initialize: (Fiber loop) -> void
+
+        def push: (untyped fiber) -> void
+
+        def io_wait: (Fiber fiber, IO io, Integer events) -> untyped
+
+        def resume: (Fiber fiber, *untyped arguments) -> untyped
+
+        def yield: () -> untyped
+
+        def select: (?Numeric? duration) -> Integer
+      end
     end
   end
 end

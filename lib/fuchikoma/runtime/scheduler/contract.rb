@@ -18,7 +18,9 @@ module Fuchikoma
       # build the adapter. Minitest is not loaded here: your test suite does it.
       #
       # An adapter that blocks where it should yield makes a test fail. One that
-      # loses a wakeup makes it hang, so run the suite under a time limit.
+      # loses a wakeup makes it hang, so run the suite under a time limit. An
+      # adapter with a clock of its own defines a private +clock+ method that
+      # returns it, in seconds.
       #
       # @example
       #   require "minitest/autorun"
@@ -37,9 +39,14 @@ module Fuchikoma
 
         private
 
+        # The time the adapter's waits are measured in.
+        def clock
+          Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        end
+
         # Runs the block with a new adapter installed, then the event loop.
         def on_scheduler
-          adapter = new_adapter
+          adapter = @adapter = new_adapter
           Fiber.set_scheduler(adapter)
           yield adapter
           adapter.run

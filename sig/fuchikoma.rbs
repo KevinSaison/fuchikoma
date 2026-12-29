@@ -33,7 +33,7 @@ module Fuchikoma
   module Runtime
     CONTEXT: Symbol
 
-    def self.run: [T] (?on_error: ^(Task[untyped], Exception) -> void, ?signals: bool, ?drain_timeout: Integer | Float, ?cancel_grace: Integer | Float) { () -> T } -> T?
+    def self.run: [T] (?on_error: ^(Task[untyped], Exception) -> void, ?signals: bool, ?drain_timeout: Integer | Float, ?cancel_grace: Integer | Float, ?scheduler: Scheduler::IOEvent?) { () -> T } -> T?
 
     def self.shutdown: () -> void
 
@@ -133,6 +133,8 @@ module Fuchikoma
       @parent: Task[untyped]?
       @supervised: bool
       @done: Thread::Queue
+      @lock: Thread::Mutex
+      @ended: Thread::ConditionVariable
       @cancel_requested: bool
       @cancelled: bool
       @observed: bool
@@ -531,6 +533,31 @@ module Fuchikoma
 
       def self.missing_methods: (untyped adapter) -> Array[Symbol]
 
+      class Deterministic < IOEvent
+        IO_GRACE: Float
+        THREAD_GRACE: Float
+
+        @random: Random
+        @ignored: Array[Thread]
+
+        attr_reader seed: Integer
+
+        def initialize: (seed: Integer) -> void
+
+        def now: () -> Float
+
+        def block: (untyped blocker, ?Numeric? timeout) -> bool
+
+        private
+
+        def real_time: () -> Float
+        def run_once: () -> untyped
+        def idle: () -> untyped
+        def arrives?: (Array[Thread] threads) -> bool
+        def in_thread: () { () -> untyped } -> untyped
+        def add_blocking_operations: () -> void
+      end
+
       class IOEvent
         include Waiting
         include InputOutput
@@ -712,5 +739,13 @@ module Fuchikoma
         end
       end
     end
+  end
+
+  module Testing
+    def self.run: [T] (?seed: Integer, ?drain_timeout: Integer | Float, ?cancel_grace: Integer | Float) { () -> T } -> T?
+
+    private
+
+    def self.strictly: [T] (scheduler: Runtime::Scheduler::IOEvent, drain_timeout: Integer | Float, cancel_grace: Integer | Float) { () -> T } -> T?
   end
 end

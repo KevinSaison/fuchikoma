@@ -36,6 +36,10 @@ module Fuchikoma
         @supervised = supervised
         # Closed when the task finishes, which wakes every waiter.
         @done = Thread::Queue.new
+        # For the waits with a time limit. Ruby times Queue#pop on the real
+        # clock, which a scheduler with virtual time cannot move.
+        @lock = Thread::Mutex.new
+        @ended = Thread::ConditionVariable.new
         @cancel_requested = @cancelled = @observed = false
         @value = @error = nil
         prepare_supervision
@@ -62,7 +66,7 @@ module Fuchikoma
       #
       # @api private
       def join(timeout = nil)
-        @done.pop(timeout: timeout)
+        @lock.synchronize { @ended.wait(@lock, timeout) unless finished? }
         self
       end
 
@@ -125,6 +129,7 @@ module Fuchikoma
         # A cancellation that comes from now on must not stop what follows.
         Fiber[Scheduler::TAG] = nil
         @done.close
+        @lock.synchronize { @ended.broadcast }
         @context.remove(@id)
         tell_parent_and_report
       end

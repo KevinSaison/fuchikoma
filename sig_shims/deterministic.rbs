@@ -1,0 +1,78 @@
+# The internals of Scheduler::Deterministic, which extend classes of io-event.
+# Here, and not in sig/, because io-event ships no signatures.
+
+module Fuchikoma
+  module Runtime
+    module Scheduler
+      class Deterministic < IOEvent
+        class Selector < ::IO::Event::Selector::Select
+          module Mark
+            def self.alive?: () -> true
+
+            def self.transfer: () -> nil
+          end
+
+          class Aside
+            @fiber: Fiber?
+
+            def initialize: (Fiber fiber) -> void
+
+            def alive?: () -> bool?
+
+            def transfer: () -> untyped
+
+            def cancel: () -> nil
+          end
+
+          @random: Random
+          @pending: Thread::Queue
+          @awaiting_io: Integer
+          @batch: Array[untyped]
+
+          def initialize: (Fiber loop, Random random) -> void
+
+          def push: (untyped fiber) -> void
+
+          def ready?: () -> bool
+
+          def awaiting_io?: () -> bool
+
+          def io_wait: (Fiber fiber, IO io, Integer events) -> untyped
+
+          def resume: (Fiber fiber, *untyped arguments) -> untyped
+
+          def yield: () -> untyped
+
+          def select: (?Numeric? duration) -> Integer
+
+          private
+
+          def run_ready: () -> void
+        end
+
+        class Timers < ::IO::Event::Timers
+          class Due
+            @handle: untyped
+            @block: ^(?untyped) -> void
+
+            def initialize: (untyped handle, ^(?untyped) -> void block) -> void
+
+            def alive?: () -> true
+
+            def transfer: () -> void
+          end
+
+          @selector: Selector
+
+          attr_reader now: Float
+
+          def initialize: (Selector selector) -> void
+
+          def after: (Numeric offset) { (?untyped) -> void } -> untyped
+
+          def advance: (Float interval) -> Float
+        end
+      end
+    end
+  end
+end

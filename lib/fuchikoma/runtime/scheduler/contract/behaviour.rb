@@ -110,9 +110,9 @@ module Fuchikoma
           end
 
           def seconds_asleep(duration)
-            started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+            started = clock
             sleep(duration)
-            Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+            clock - started
           end
 
           # Without giving the loop a chance to run, so that both timers are due.

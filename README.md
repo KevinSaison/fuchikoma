@@ -12,8 +12,8 @@ boundaries, secure-by-default data access and first-class agent support.**
 > The `main` branch holds the first pieces of v0.1.0, an application object, its
 > configuration, a fiber scheduler adapter, supervised tasks, a server that
 > gives each connection its own fiber, a first HTTP/1.1 handler with keep-alive,
-> a graceful shutdown and a Rack 3 adapter. The branch also holds the project's
-> governance, its continuous integration, a benchmark harness that is not part
+> a graceful shutdown, a Rack 3 adapter and a deterministic scheduler for tests.
+> The branch also holds the project's governance, its continuous integration, a benchmark harness that is not part
 > of the gem and a development container.
 > Nothing here is usable for an application, and
 > nothing is stable. The name "Fuchikoma" is a working name and may change

@@ -29,6 +29,9 @@ module Fuchikoma
       # error and its backtrace are printed, not its message, which may hold
       # private data.
       #
+      # +scheduler+ is the adapter to run on, created on the calling fiber. It
+      # is closed when +run+ returns.
+      #
       # With +signals+, SIGINT and SIGTERM call #shutdown. A second signal is
       # not taken: it does what it would without Fuchikoma.
       #
@@ -48,11 +51,11 @@ module Fuchikoma
       #   end
       #   total # => 3
       def run(on_error: Context::REPORT, signals: false, drain_timeout: Config.new.drain_timeout,
-              cancel_grace: Config.new.cancel_grace, &block)
+              cancel_grace: Config.new.cancel_grace, scheduler: nil, &block)
         raise Error, "a fiber scheduler is already set on this thread" if Fiber.scheduler || context
 
         config = shutdown_config(drain_timeout, cancel_grace)
-        loop_context = Context.new(Scheduler.default, on_error, config)
+        loop_context = Context.new(scheduler || Scheduler.default, on_error, config)
         root = without_fast_fallback { drive(loop_context, signals ? Signals.new : nil, block) }
         result(root, loop_context.shutdown)
       end
