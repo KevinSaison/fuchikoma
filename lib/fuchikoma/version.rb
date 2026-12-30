@@ -2,5 +2,5 @@
 
 # Fuchikoma is a fiber-native, typed, one-process Ruby web framework.
 module Fuchikoma
-  VERSION = "0.0.6"
+  VERSION = "0.1.0"
 end
