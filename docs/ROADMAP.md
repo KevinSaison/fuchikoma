@@ -9,12 +9,14 @@ A checked box means the commit is merged to `main` with its tests and docs.
 
 ## Status
 
-- **Delivered:** v0.0.1 to v0.0.5.
+- **Delivered:** v0.0.1 to v0.0.5, and v0.1.0.
 - **Gate A is open.** It requires three maintainers from at least two employers
   and a fiscal host, published. Today there is one maintainer and no fiscal
   host. Nothing in this document says otherwise. Until the gate is passed, the
   founding period rules of [RFC 000](../rfcs/000-founding-period.md) apply and
-  the phase 1 work below does not start.
+  the phase 1 work below does not start. v0.1.0 did not follow this rule: it
+  was built and released before the decision on
+  [RFC 006](../rfcs/006-phase-1-before-gate-a.md), which is still open.
 - **v0.0.6 is the release that carries the gate A tasks.** Its first commit is
   the publication of this roadmap. The other tasks stay unchecked until they are
   real. The release version number does not mean that the gate is passed.
@@ -182,15 +184,15 @@ F24. Does not start before gate A.
 Done when: a hello-world app answers requests, one process holds 10,000 idle
 connections and the Rack 3 core test suite passes.
 
-- [ ] `feat(runtime): add Fuchikoma::Application with typed config object`
-- [ ] `feat(runtime): add scheduler adapter interface with an io-event backed default`
-- [ ] `feat(runtime): run each connection and request in its own fiber`
-- [ ] `feat(runtime): add HTTP/1.1 request parser and response writer with size and time limits`
-- [ ] `feat(runtime): add keep-alive connections`
-- [ ] `feat(runtime): add graceful shutdown, signal handling and drain timeout`
-- [ ] `feat(runtime): add Rack 3 adapter`
-- [ ] `test(runtime): add deterministic scheduler helper for tests`
-- [ ] `test(bench): add Fuchikoma to the hello-world scenario of the harness`
+- [x] `feat(runtime): add Fuchikoma::Application with typed config object`
+- [x] `feat(runtime): add scheduler adapter interface with an io-event backed default`
+- [x] `feat(runtime): run each connection and request in its own fiber`
+- [x] `feat(runtime): add HTTP/1.1 request parser and response writer with size and time limits`
+- [x] `feat(runtime): add keep-alive connections`
+- [x] `feat(runtime): add graceful shutdown, signal handling and drain timeout`
+- [x] `feat(runtime): add Rack 3 adapter`
+- [x] `test(runtime): add deterministic scheduler helper for tests`
+- [x] `test(bench): add Fuchikoma to the hello-world scenario of the harness`
 
 ### v0.1.1 · Protocols
 

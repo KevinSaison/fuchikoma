@@ -34,7 +34,7 @@ how to add or remove one.
 | Runtime dependencies | 1 | fewer than 15 |
 
 The releases up to 0.0.6 declare no runtime dependency. The first one, `io-event`,
-is on `main` for v0.1.0.
+arrives with 0.1.0.
 
 ## Runtime dependencies
 

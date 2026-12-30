@@ -8,6 +8,11 @@ This page says what exists today, what does not, and what help would change the
 most. It is not a release announcement. Each version has its own write-up on the
 [blog](https://kevinsaison.wordpress.com).
 
+> **Note of 2026-12-30.** This page was written before 0.1.0, which was
+> released although gate A is open. See
+> [RFC 006](../rfcs/006-phase-1-before-gate-a.md), still open for comment. The
+> text below was not rewritten.
+
 ## What exists
 
 - **No framework code.** The gem is empty and exposes `Fuchikoma::VERSION`. It

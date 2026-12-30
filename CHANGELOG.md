@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/). Before
 1.0.0, a minor release may change the API, with a note in this file.
 
+## [Unreleased]
+
 ## [0.1.0] - 2026-12-30
+
+The first release with framework code. Gate A is still open and the project has
+a single maintainer. This release is not ready for production. It was made
+before the decision on [RFC 006](rfcs/006-phase-1-before-gate-a.md), against
+the rules of the project: that RFC is still open for comment.
 
 ### Added
 
@@ -17,12 +24,13 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - `require "fuchikoma"`, with `Fuchikoma::Application` and a typed
   configuration object. `config.runtime` holds the six settings of
   [RFC 001](rfcs/001-fiber-runtime.md) with its defaults, and a wrong value
-  raises `Fuchikoma::ConfigurationError` where it is assigned. Nothing reads
-  these settings yet, and an application does not serve requests.
+  raises `Fuchikoma::ConfigurationError` where it is assigned. The
+  runtime does not read an application's configuration yet, and an application
+  does not serve requests by itself: `Runtime::Server` does.
 - A scheduler adapter interface, `Fuchikoma::Runtime::Scheduler`, with a
   default adapter on `io-event` and contract tests that another adapter can
-  include. `io-event` is the first runtime dependency. An application does not
-  use the scheduler yet.
+  include. `io-event` is the first runtime dependency. The
+  runtime uses it, an application object does not.
 - `Fuchikoma::Testing.run`, from `require "fuchikoma/testing"`: the loop on a
   deterministic scheduler, where a seed orders the ready fibers and time is
   virtual, as [ADR 006](docs/adr/006-deterministic-test-scheduler.md)
@@ -58,6 +66,15 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - Known limits of the default adapter: blocking operations are offloaded only
   where `io-event` builds `IO::Event::WorkerPool`, which leaves out Ruby 3.4,
   and on Ruby 3.4 closing an IO does not wake a fiber that waits on it.
+
+### Known gaps
+
+- `rack-conform`, at commit `f7b96a7`, passes 10 of its 11 checks against the
+  adapter. The one that fails is WebSocket, which is not supported.
+- No router, schema, data layer, HTTP/2, TLS or streaming.
+- Fuchikoma is in the benchmark harness, but no report has been published, so
+  no speed claim is made.
+- No person other than the author has reviewed the code.
 
 ### Fixed
 
@@ -263,7 +280,8 @@ First release: the repository skeleton. There is no framework code yet.
 - Issue templates, a pull request template and `CODEOWNERS`.
 - A README with the vision, a status banner and the non-goals.
 
-[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.6...HEAD
+[Unreleased]: https://github.com/KevinSaison/fuchikoma/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.6...v0.1.0
 [0.0.6]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/KevinSaison/fuchikoma/compare/v0.0.3...v0.0.4

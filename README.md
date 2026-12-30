@@ -8,17 +8,15 @@
 boundaries, secure-by-default data access and first-class agent support.**
 
 > [!WARNING]
-> **Status: pre-alpha. The latest release, 0.0.6, has no framework code. Gate A is still open.**
-> The `main` branch holds the first pieces of v0.1.0, an application object, its
-> configuration, a fiber scheduler adapter, supervised tasks, a server that
-> gives each connection its own fiber, a first HTTP/1.1 handler with keep-alive,
-> a graceful shutdown, a Rack 3 adapter and a deterministic scheduler for tests.
-> The branch also holds the project's governance, its continuous integration, a benchmark harness that is not part
-> of the gem and a development container.
-> Nothing here is usable for an application, and
-> nothing is stable. The name "Fuchikoma" is a working name and may change
-> before 1.0. Follow the progress, join the discussion, and see
-> [Contributing](#contributing) if you want to help build it.
+> **Status: pre-alpha. The latest release is 0.1.0. Gate A is still open, and
+> the project has a single maintainer.**
+> 0.1.0 holds the first runtime: supervised fibers, an HTTP/1.1 server with
+> keep-alive and graceful shutdown, a Rack 3 adapter and a deterministic
+> scheduler for tests. There is no router, schema or data layer. It is not
+> ready for production, and nothing is stable. The name "Fuchikoma" is a
+> working name and may change before 1.0. It was released before the decision on
+> [RFC 006](rfcs/006-phase-1-before-gate-a.md), which is open for comment until
+> 2027-01-06. See [Contributing](#contributing) if you want to help build it.
 
 ## Why Fuchikoma
 

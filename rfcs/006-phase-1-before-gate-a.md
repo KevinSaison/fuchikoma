@@ -32,9 +32,11 @@ The work has already started. The first two commits of v0.1.0 were merged into
 the rule above. This RFC does not make them compliant after the fact, it records
 the departure. As first written, it also said that no further phase 1 commit
 would be merged before the decision. That was not kept: the rest of v0.1.0 was
-merged between 2026-12-26 and 2026-12-29, during the comment period. No phase 1
-code has been released. No release that holds it is made before the decision,
-and this RFC will not be decided before 2027-01-06.
+merged between 2026-12-26 and 2026-12-29, during the comment period. v0.1.0,
+which holds phase 1 code, was then released on 2026-12-30, before the decision,
+while this RFC still said that no such release would be made. The maintainer
+chose to release it. A version published on RubyGems.org can be yanked but not
+taken back. This RFC will not be decided before 2027-01-06.
 
 Gate A is not late at the time of writing: phase 0 was planned as months 0 to 3,
 and the first commit is dated 2026-11-23.
@@ -104,7 +106,7 @@ dated note that points to this RFC, and its text is not rewritten.
 |-----------|--------------|
 | Gate A is passed during phase 1 | The founding period ends, and this exception has no further effect |
 | Gate A is open when gate B is passed, or on 2027-06-30 | New features stop |
-| This RFC is rejected | Phase 1 code already on `main` is reverted, and phase 1 waits for gate A |
+| This RFC is rejected | Phase 1 code already on `main` is reverted, and phase 1 waits for gate A. v0.1.0 is already published, and stays unless it is yanked |
 | Gate A slips by more than one quarter | `GOVERNANCE.md` asks to cut scope. This RFC does not replace that rule |
 
 ## Impact
