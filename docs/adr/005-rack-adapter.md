@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-28 |
-| Decided by | Pending |
+| Decided by | Kevin Saison |
 
 ## Context
 

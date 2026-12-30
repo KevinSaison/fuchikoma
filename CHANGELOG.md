@@ -26,7 +26,7 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 - `Fuchikoma::Testing.run`, from `require "fuchikoma/testing"`: the loop on a
   deterministic scheduler, where a seed orders the ready fibers and time is
   virtual, as [ADR 006](docs/adr/006-deterministic-test-scheduler.md)
-  proposes. `Runtime.run` takes a `scheduler:`. There is no RSpec or request
+  records. `Runtime.run` takes a `scheduler:`. There is no RSpec or request
   helper.
 - Supervised tasks, as [RFC 001](rfcs/001-fiber-runtime.md) describes them:
   `Fuchikoma::Runtime.run` starts the loop, `Fuchikoma::Runtime.spawn` starts a
@@ -43,14 +43,14 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
   streaming and no TLS yet.
 - Keep-alive: a connection serves one request after the other, up to
   `config.runtime.http.max_requests`, as
-  [ADR 003](docs/adr/003-keep-alive.md) proposes.
+  [ADR 003](docs/adr/003-keep-alive.md) records.
 - Graceful shutdown: `Fuchikoma::Runtime.shutdown`, and SIGINT and SIGTERM with
   `Runtime.run(signals: true)`. Servers stop accepting and close their idle
   connections, the other requests are answered, and what remains after
   `drain_timeout` is cancelled, as
-  [ADR 004](docs/adr/004-graceful-shutdown.md) proposes.
+  [ADR 004](docs/adr/004-graceful-shutdown.md) records.
 - `Fuchikoma::Runtime::HTTP::RackAdapter`, which runs a Rack 3 application
-  behind the handler, as [ADR 005](docs/adr/005-rack-adapter.md) proposes. A
+  behind the handler, as [ADR 005](docs/adr/005-rack-adapter.md) records. A
   response is read whole before it is sent, and there is no hijacking or
   WebSocket.
 - The default adapter keeps a reference to every fiber that waits: resuming a

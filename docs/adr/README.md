@@ -37,5 +37,5 @@ a table of current facts is not a change of decision.
 | [002](002-http1-parsing-and-limits.md) | HTTP/1.1 parsing and default limits | Accepted | 2026-12-27 |
 | [003](003-keep-alive.md) | HTTP/1.1 persistent connections | Accepted | 2026-12-27 |
 | [004](004-graceful-shutdown.md) | Graceful shutdown | Accepted | 2026-12-28 |
-| [005](005-rack-adapter.md) | The Rack 3 adapter | Proposed | 2026-12-28 |
-| [006](006-deterministic-test-scheduler.md) | The deterministic scheduler for tests | Proposed | 2026-12-28 |
+| [005](005-rack-adapter.md) | The Rack 3 adapter | Accepted | 2026-12-28 |
+| [006](006-deterministic-test-scheduler.md) | The deterministic scheduler for tests | Accepted | 2026-12-28 |
