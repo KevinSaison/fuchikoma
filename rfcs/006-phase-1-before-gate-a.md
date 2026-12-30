@@ -27,11 +27,14 @@ The project can wait and write no framework code, or build something that
 possible maintainers can read, run and criticise. This RFC proposes the second,
 and says where it stops.
 
-The work has already started. The first commit of v0.1.0 was merged into `main`
-on 2026-12-22, before this RFC was written and against the rule above. This RFC
-does not make that commit compliant after the fact, it records the departure. No
-further phase 1 commit is merged, and no phase 1 code is released, before the
-decision. This RFC will not be decided before 2027-01-06.
+The work has already started. The first two commits of v0.1.0 were merged into
+`main` on 2026-12-22 and 2026-12-24, before this RFC was committed and against
+the rule above. This RFC does not make them compliant after the fact, it records
+the departure. As first written, it also said that no further phase 1 commit
+would be merged before the decision. That was not kept: the rest of v0.1.0 was
+merged between 2026-12-26 and 2026-12-29, during the comment period. No phase 1
+code has been released. No release that holds it is made before the decision,
+and this RFC will not be decided before 2027-01-06.
 
 Gate A is not late at the time of writing: phase 0 was planned as months 0 to 3,
 and the first commit is dated 2026-11-23.
