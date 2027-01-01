@@ -8,6 +8,36 @@ and the project follows [Semantic Versioning](https://semver.org/). Before
 
 ## [Unreleased]
 
+### Added
+
+- HTTP/2 on the same `Runtime::HTTP::Handler`, as
+  [RFC 007](rfcs/007-http2.md) proposes. A connection that opens with the
+  HTTP/2 preface is served as HTTP/2, one task for each stream. The application
+  sees the same `Request`, with version `"2"`. There is no TLS yet, so only a
+  client that knows in advance that the server speaks HTTP/2 uses it (`curl
+  --http2-prior-knowledge`). Browsers do not, and there is no upgrade from
+  HTTP/1.1.
+- `config.runtime.http` has four new settings: `http2`,
+  `max_concurrent_streams`, `max_stream_resets` and `max_connection_body`.
+- `http-2` is the second runtime dependency.
+- `Runtime::Server::Connection#on_drain`, for a protocol that has its own way
+  to end a connection.
+
+### Changed
+
+- A response no longer passes on the `keep-alive`, `proxy-connection`, `te` and
+  `upgrade` headers of the application, on HTTP/1.1 as on HTTP/2.
+- A connection that opens with the HTTP/2 preface was refused with 505. Set
+  `config.runtime.http.http2 = false` for that behaviour.
+
+### Known gaps
+
+- Request and response bodies are held whole. There is no streaming yet.
+- A request with `te: trailers`, which gRPC clients send, ends the connection.
+- A malformed request, or a header section above `max_header_bytes`, ends the
+  whole connection, not only its stream.
+- No `CONNECT`, no server push, and priorities are ignored.
+
 ## [0.1.0] - 2026-12-30
 
 The first release with framework code. Gate A is still open and the project has

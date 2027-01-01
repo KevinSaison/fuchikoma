@@ -12,6 +12,7 @@ module Fuchikoma
         def initialize(socket)
           @socket = socket
           @idle = @draining = false
+          @on_drain = nil
         end
 
         # Runs the block in a task of its own, a supervised child of the calling
@@ -49,12 +50,20 @@ module Fuchikoma
           @draining
         end
 
+        # Calls the block when the server asks the connection to end, or now if
+        # it has. It is for a protocol that has its own way to say so, and must
+        # not wait.
+        def on_drain(&hook)
+          @draining ? hook.call : @on_drain = hook
+        end
+
         # Asks the connection to end. Server#drain calls this.
         #
         # @api private
         def drain
           @draining = true
           end_reading if @idle
+          @on_drain&.call
         end
 
         private

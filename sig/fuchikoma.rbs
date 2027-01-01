@@ -197,6 +197,7 @@ module Fuchikoma
 
       def section: () -> String
       def positive_integer: (Symbol name, untyped value) -> Integer
+      def boolean: (Symbol name, untyped value) -> bool
       def seconds: (Symbol name, untyped value, zero: bool) -> Float
       def reject: (Symbol name, String expected, untyped value) -> bot
     end
@@ -214,6 +215,10 @@ module Fuchikoma
         attr_reader header_timeout: Float
         attr_reader body_timeout: Float
         attr_reader write_timeout: Float
+        attr_reader http2: bool
+        attr_reader max_concurrent_streams: Integer
+        attr_reader max_stream_resets: Integer
+        attr_reader max_connection_body: Integer
 
         def initialize: () -> void
 
@@ -226,9 +231,14 @@ module Fuchikoma
         def header_timeout=: (Numeric value) -> Numeric
         def body_timeout=: (Numeric value) -> Numeric
         def write_timeout=: (Numeric value) -> Numeric
+        def http2=: (bool value) -> bool
+        def max_concurrent_streams=: (Integer value) -> Integer
+        def max_stream_resets=: (Integer value) -> Integer
+        def max_connection_body=: (Integer value) -> Integer
 
         private
 
+        def http2_defaults: () -> void
         def section: () -> String
       end
 
@@ -265,6 +275,8 @@ module Fuchikoma
         def next_message: () -> void
         def line: (Integer limit, too_long: Integer) -> String
         def bytes: (Integer length) -> String
+        def opens_with?: (String text) -> bool
+        def rest: () -> String
 
         private
 
@@ -282,6 +294,7 @@ module Fuchikoma
 
         def self.head: (Reader reader, Limits limits) -> Request
         def self.fields: (Reader reader, Limits limits) -> Hash[String, String]
+        def self.authority?: (String value) -> bool
 
         private
 
@@ -291,7 +304,6 @@ module Fuchikoma
         def self.split_target: (String method, String target) -> [String, String, String?]
         def self.absolute_target: (String target) -> [String, String, String?]
         def self.path_and_query: (String target) -> [String, String]
-        def self.authority?: (String value) -> bool
         def self.check_host: (Hash[String, String] headers, String version) -> void
       end
 
@@ -323,6 +335,7 @@ module Fuchikoma
         BODILESS: Array[Integer]
 
         def self.serialize: (Integer status, Hash[String, untyped] headers, untyped body, ?head: bool, ?close: bool) -> String
+        def self.prepare: (Integer status, Hash[String, untyped] headers, untyped body, ?head: bool) -> [Array[Array[String]], String]
 
         private
 
@@ -408,6 +421,356 @@ module Fuchikoma
         end
       end
 
+      module H2
+        PREFACE: String
+        NO_ERROR: Integer
+        PROTOCOL_ERROR: Integer
+        FRAME_SIZE_ERROR: Integer
+        ENHANCE_YOUR_CALM: Integer
+        DATA: Integer
+        HEADERS: Integer
+        PRIORITY: Integer
+        RST_STREAM: Integer
+        SETTINGS: Integer
+        PING: Integer
+        GOAWAY: Integer
+        WINDOW_UPDATE: Integer
+        CONTINUATION: Integer
+        END_STREAM: Integer
+        ACK: Integer
+        END_HEADERS: Integer
+        FRAME_HEADER: Integer
+        MAX_FRAME: Integer
+
+        class Refusal < StandardError
+          attr_reader code: Integer
+
+          def initialize: (Integer code) -> void
+        end
+
+        class Frame < Data
+          attr_reader type: Integer?
+          attr_reader flags: Integer
+          attr_reader stream: Integer
+          attr_reader bytes: String
+
+          def self.new: (type: Integer?, flags: Integer, stream: Integer, bytes: String) -> Frame
+
+          def with: (?bytes: String) -> Frame
+          def size: () -> Integer
+          def payload: () -> String
+        end
+
+        class HeaderBlock
+          MAX_CONTINUATIONS: Integer
+          MARGIN: Integer
+
+          @max_bytes: Integer
+          @stream: Integer?
+          @bytes: Integer
+          @continuations: Integer
+
+          def initialize: (Limits limits) -> void
+          def open?: () -> bool
+          def take: (Frame frame) -> void
+
+          private
+
+          def start: (Frame frame) -> void
+          def continue: (Frame frame) -> void
+          def measure: (Frame frame) -> void
+        end
+
+        class IdleFrames
+          MAX: Integer
+          WINDOW: Float
+
+          @count: Integer
+          @since: Float
+
+          def initialize: () -> void
+          def take: (Frame frame) -> void
+
+          private
+
+          def idle?: (Frame frame) -> bool
+          def restart: () -> void
+          def now: () -> Float
+        end
+
+        module ClientSettings
+          HEADER_TABLE_SIZE: Integer
+          MAX_HEADER_LIST_SIZE: Integer
+          DEFAULT_TABLE_SIZE: Integer
+          KNOWN: Range[Integer]
+
+          def self.filter: (Frame frame) -> Frame
+
+          private
+
+          def self.settings?: (Frame frame) -> bool
+          def self.kept: (String payload) -> String
+          def self.remember: (Hash[Integer, String] last, String entry) -> void
+          def self.costly?: (Integer id, String entry) -> bool
+          def self.rewrite: (Frame frame, String payload) -> Frame
+        end
+
+        class Protocol < ::HTTP2::Server
+          def activate_stream: (id: Integer, **untyped arguments) -> ::HTTP2::Stream
+        end
+
+        class FrameGuard
+          @buffer: String
+          @block: HeaderBlock
+          @idle: IdleFrames
+          @preface: bool
+
+          def initialize: (Limits limits) -> void
+          def <<: (String bytes) -> self
+          def in_header_block?: () -> bool
+          def next_frame: () -> Frame?
+
+          private
+
+          def preface: () -> Frame?
+          def cut: () -> Frame?
+          def next_size: () -> Integer
+          def check_priority: (Frame frame) -> void
+        end
+
+        module Fields
+          NAME: Regexp
+          VALUE: Regexp
+          TOKEN: Regexp
+          PATH: Regexp
+          PSEUDO: Array[String]
+          CONNECTION: Array[String]
+          LENGTH: Regexp
+
+          def self.request: (Array[[String, String]] pairs, Limits limits) -> Request
+          def self.check_trailers: (Array[[String, String]] pairs) -> void
+
+          private
+
+          def self.split: (Array[[String, String]] pairs, Limits limits) -> [Hash[String, String], Hash[String, String]]
+          def self.add_pseudo: (Hash[String, String] pseudo, String name, String value) -> void
+          def self.check_field: (String name, String value) -> void
+          def self.add: (Hash[String, String] headers, String name, String value) -> void
+          def self.request_line: (Hash[String, String] pseudo, Limits limits) -> [String, String, String]
+          def self.check_request_line: (String method, String scheme, String path, Limits limits) -> void
+          def self.target?: (String method, String path) -> bool
+          def self.check_authority: (String authority, String? host) -> void
+          def self.check_length: (Hash[String, String] headers, Limits limits) -> void
+        end
+
+        class Output
+          include Delivery
+
+          HIGH: Integer
+          SIOCOUTQ: Integer
+
+          @socket: untyped
+          @bytes: String
+          @lock: Thread::Mutex
+          @added: Thread::ConditionVariable
+          @progress: Thread::ConditionVariable
+          @closed: bool
+          @broken: bool
+          @finishing: bool
+          @shut: bool
+          @heard: bool
+
+          def initialize: (untyped socket, Limits limits) -> void
+          def <<: (String bytes) -> self
+          def finish: () -> void
+          def heard: () -> void
+          def full?: () -> bool
+          def wait: () -> void
+          def progress: () -> void
+          def close: () -> void
+          def run: () -> void
+
+          private
+
+          def take: () -> String?
+          def half_close: () -> void
+          def closed_in_time?: () -> bool
+          def unacknowledged?: () -> bool
+          def give_up: () -> void
+        end
+
+        class Goodbye
+          attr_reader last_id: Integer?
+
+          @output: Output
+
+          def initialize: (Output output) -> void
+          def said?: () -> bool
+          def say: (Integer code, Integer last_id) -> void
+          def wind_up: () -> void
+        end
+
+        class Exchange
+          attr_reader stream: ::HTTP2::Stream
+          attr_reader request: Request?
+          attr_reader body: String
+          attr_reader deadline: Float?
+          attr_accessor task: (Task[untyped] | :starting)?
+
+          @limits: Limits
+          @refusal: Integer?
+          @dispatched: bool
+          @excess: bool
+          @invited: bool
+          @blocks: Integer
+
+          def initialize: (::HTTP2::Stream stream, Limits limits) -> void
+          def listen: () -> self
+          def fields: (Array[[String, String]] pairs) -> void
+          def data: (String bytes) -> void
+          def trailers: (Array[[String, String]] pairs) -> void
+          def violation: () -> Integer?
+          def invite: () -> void
+          def excess!: () -> void
+          def excess?: () -> bool
+          def turn_away: () -> void
+          def reject: (Integer status) -> void
+          def refusal: () -> Integer?
+          def ready?: () -> bool
+          def receiving?: () -> bool
+          def dispatch: (Server::Connection connection) -> Request
+          def refused: () -> void
+
+          private
+
+          def waits_to_send?: () -> bool
+          def complete: (Server::Connection connection, Request request) -> Request
+          def now: () -> Float
+        end
+
+        class Responder
+          include Delivery
+
+          @protocol: ::HTTP2::Server
+          @output: Output
+
+          def initialize: (::HTTP2::Server protocol, Output output, Limits limits) -> void
+          def call: (::HTTP2::Stream stream, Integer status, Hash[String, untyped] headers, untyped body, ?head: bool) -> bool
+
+          private
+
+          def send_all: (::HTTP2::Stream stream, Array[Array[String]] fields, String content) -> Integer
+          def send_some: (::HTTP2::Stream stream, String content, Integer offset) -> Integer
+        end
+
+        class Answerer
+          attr_reader answered: Integer
+
+          @app: ^(Request) -> untyped
+          @responder: Responder
+
+          def initialize: (^(Request) -> untyped app, Responder responder) -> void
+          def answer: (::HTTP2::Stream stream, Request request) { () -> void } -> void
+          def refuse: (::HTTP2::Stream stream, Integer status) -> void
+
+          private
+
+          def respond: (::HTTP2::Stream stream, Request request, Integer status, Hash[String, untyped] headers, untyped body) -> void
+        end
+
+        class ResetBudget
+          @max: Integer
+          @answerer: Answerer
+          @resets: Integer
+
+          def initialize: (Limits limits, Answerer answerer) -> void
+          def spend: () -> void
+        end
+
+        class Streams
+          @connection: Server::Connection
+          @limits: Limits
+          @answerer: Answerer
+          @goodbye: Goodbye
+          @resets: ResetBudget
+          @exchanges: Hash[Integer, Exchange]
+          @last_id: Integer
+          @opened: Integer
+          @idle_since: Float
+
+          def initialize: (Server::Connection connection, Limits limits, Answerer answerer, Goodbye goodbye) -> void
+          def open: (::HTTP2::Stream stream) -> void
+          def advance: (Integer id) -> void
+          def over?: (Integer id) -> bool
+          def reset_by_client: (Integer id) -> void
+          def go_away: (?Integer code) -> void
+          def idle_since: () -> Float?
+          def deadline: () -> Float?
+          def refuse_late: (Float time) -> void
+          def cancel: () -> void
+
+          private
+
+          def dispatch: (Exchange exchange, Integer id) -> void
+          def excess?: (Integer id) -> bool
+          def turn_away: (Exchange exchange, Integer id) -> void
+          def refuse: (Exchange exchange, Integer id, Integer status) -> void
+          def run: (Exchange exchange, Integer id, String name) { () -> void } -> void
+          def check_body_total: (Exchange exchange) -> void
+          def remove: (Integer id) -> void
+          def now: () -> Float
+        end
+
+        class Deadlines
+          @limits: Limits
+          @guard: FrameGuard
+          @streams: Streams
+          @head: Float?
+
+          def initialize: (Limits limits, FrameGuard guard, Streams streams) -> void
+          def follow: (Frame frame) -> void
+          def remaining: () -> Float
+          def survive?: () -> bool
+
+          private
+
+          def now: () -> Float
+        end
+
+        class Session
+          include Delivery
+
+          BLOCK: Integer
+
+          @connection: Server::Connection
+          @socket: untyped
+          @guard: FrameGuard
+          @output: Output
+          @goodbye: Goodbye
+          @protocol: ::HTTP2::Server
+          @streams: Streams
+          @deadlines: Deadlines
+
+          def initialize: (Server::Connection connection, Limits limits, ^(Request) -> untyped app) -> void
+          def run: (String received) -> void
+
+          private
+
+          def protocol: () -> Protocol
+          def serve: (String received) -> void
+          def pump: (String? bytes) -> void
+          def apply_frames: () -> void
+          def late_update?: (Frame frame) -> bool
+          def hear: (String bytes) -> String
+          def after: (Frame frame) -> void
+          def advance: (Integer stream) -> void
+          def wake: (Frame frame) -> void
+          def receive: () -> String?
+          def finish: (Task[untyped] writer) -> void
+          def drop: () -> void
+        end
+      end
+
       class Handler
         include Delivery
 
@@ -425,6 +788,8 @@ module Fuchikoma
         def receive: (Server::Connection connection, Reader reader) -> Request?
         def complete: (Server::Connection connection, Request request, String body) -> Request
         def started?: (Server::Connection connection, Reader reader) -> bool
+        def multiplexed?: (Reader reader) -> bool
+        def multiplex: (Server::Connection connection, Reader reader) -> void
         def welcome: (untyped socket, Request request, (Integer | :chunked | nil) framing) -> void
         def respond: (Server::Connection connection, Request request, bool keep) -> bool
         def answer: (Server::Connection connection, Request request, bool head, bool keep) -> [String, bool]
@@ -473,6 +838,7 @@ module Fuchikoma
 
         @idle: bool
         @draining: bool
+        @on_drain: (^() -> void)?
         @remote_address: Addrinfo?
         @local_address: Addrinfo?
 
@@ -487,6 +853,8 @@ module Fuchikoma
         def remote_address: () -> Addrinfo
 
         def local_address: () -> Addrinfo
+
+        def on_drain: () { () -> void } -> void
 
         def drain: () -> void
 

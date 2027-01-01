@@ -13,6 +13,12 @@ module Fuchikoma
         reject(name, "a positive Integer", value)
       end
 
+      def boolean(name, value)
+        return value if [true, false].include?(value)
+
+        reject(name, "true or false", value)
+      end
+
       def seconds(name, value, zero:)
         if value.is_a?(Integer) || value.is_a?(Float)
           number = value.to_f

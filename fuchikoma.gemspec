@@ -29,5 +29,6 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   # Policy: fewer than 15 runtime gems, each justified in DEPENDENCIES.md.
+  spec.add_dependency "http-2", "~> 1.3", ">= 1.3.2"
   spec.add_dependency "io-event", "~> 1.22"
 end

@@ -31,10 +31,11 @@ how to add or remove one.
 
 | Kind | Count | Limit |
 |------|-------|-------|
-| Runtime dependencies | 1 | fewer than 15 |
+| Runtime dependencies | 2 | fewer than 15 |
 
 The releases up to 0.0.6 declare no runtime dependency. The first one, `io-event`,
-arrives with 0.1.0.
+arrives with 0.1.0. The second, `http-2`, is proposed for 0.1.1 by
+[RFC 007](rfcs/007-http2.md).
 
 ## Runtime dependencies
 
@@ -60,6 +61,29 @@ arrives with 0.1.0.
 - **Removal plan:** the runtime only depends on the adapter interface in
   `Fuchikoma::Runtime::Scheduler`, checked by its contract tests. Another
   adapter replaces this one.
+
+### http-2
+
+- **Used for:** HTTP/2 framing, HPACK, stream states and flow control.
+- **Why not the standard library or our own code:** Ruby ships no HTTP/2
+  implementation. HPACK and the stream state machine are a large, security
+  sensitive surface that one maintainer should not write again.
+- **Alternatives considered:** `protocol-http2`, which brings `protocol-hpack`
+  and `protocol-http` with it; an implementation in the core.
+- **Licence:** MIT.
+- **Maintenance:** maintained at
+  [igrigorik/http-2](https://github.com/igrigorik/http-2), with
+  `igrigorik` and `honeyryderchuck` as owners on RubyGems.org; latest version
+  checked: 1.3.2, released on 2026-12-11. No security policy was found in the
+  repository, which falls short of the "way to report vulnerabilities" that the
+  policy above asks for, short of contacting the maintainers directly;
+  [RFC 007](rfcs/007-http2.md) names this. Pure Ruby, no dependency of its own.
+- **Version constraint:** `~> 1.3`, `>= 1.3.2`.
+- **Added in:** v0.1.1, [RFC 007](rfcs/007-http2.md).
+- **Removal plan:** only `Fuchikoma::Runtime::HTTP::H2` uses it, and it puts
+  its own checks in front of the library. Another implementation replaces it
+  behind `H2::Session`, and `config.runtime.http.http2 = false` turns HTTP/2
+  off meanwhile.
 
 Each future entry uses the template below.
 

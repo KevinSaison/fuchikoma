@@ -30,6 +30,18 @@ module Fuchikoma
           fill
         end
 
+        # Whether what comes next is +text+. Reads no further than it takes to
+        # know.
+        def opens_with?(text)
+          fill while @buffer.bytesize < text.bytesize && text.start_with?(@buffer)
+          @buffer.start_with?(text)
+        end
+
+        # What was read and not yet taken.
+        def rest
+          @buffer.slice!(0, @buffer.bytesize).to_s
+        end
+
         # The next line, without its CR LF. A longer one than +limit+ raises a
         # ParseError with the status +too_long+.
         def line(limit, too_long:)

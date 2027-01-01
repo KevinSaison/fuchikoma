@@ -23,7 +23,7 @@ module Fuchikoma
         }.freeze
         NAME = /\A[!#$%&'*+\-.^_`|~0-9A-Za-z]+\z/
         VALUE = /\A[\t -~\x80-\xFF]*\z/n
-        OWNED = %w[connection content-length transfer-encoding].freeze
+        OWNED = %w[connection content-length keep-alive proxy-connection te transfer-encoding upgrade].freeze
         BODILESS = [204, 304].freeze
         private_constant :REASONS, :NAME, :VALUE, :OWNED, :BODILESS
 
@@ -38,13 +38,21 @@ module Fuchikoma
           #   bytes = Fuchikoma::Runtime::HTTP::Response.serialize(200, {}, ["Hello"])
           #   bytes.end_with?("\r\n\r\nHello") # => true
           def serialize(status, headers, body, head: false, close: true)
+            fields, content = prepare(status, headers, body, head: head)
+            head_section(status, fields, close) << content
+          end
+
+          # The header fields of a response, checked and completed, and the
+          # bytes that follow them, whatever the version of the protocol.
+          #
+          # @api private
+          def prepare(status, headers, body, head: false)
             check_status(status)
             content = collect(body)
             fields = fields_of(headers)
             bodiless = BODILESS.include?(status)
             fields << ["content-length", length(content, head && headers)] unless bodiless
-            bytes = head_section(status, fields, close)
-            head || bodiless ? bytes : bytes << content
+            [fields, head || bodiless ? "".b : content]
           end
 
           private

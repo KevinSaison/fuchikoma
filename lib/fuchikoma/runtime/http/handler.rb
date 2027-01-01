@@ -52,6 +52,10 @@ module Fuchikoma
         # Serves the connection, as the block of a Server.
         def call(connection)
           reader = Reader.new(connection.socket)
+          # Nothing came in time: there is no connection to speak of.
+          return if @limits.http2 && !started?(connection, reader)
+          return multiplex(connection, reader) if multiplexed?(reader)
+
           served = 0
           # One call each, so that nothing of a request is held while the
           # connection waits for the next.
@@ -67,6 +71,20 @@ module Fuchikoma
         end
 
         private
+
+        # Whether the client opens with the HTTP/2 preface, as one that knows
+        # the server speaks it does. There is no upgrade from HTTP/1.1.
+        def multiplexed?(reader)
+          return false unless @limits.http2
+
+          within(@limits.header_timeout) { reader.opens_with?(H2::PREFACE) }
+        rescue Expired
+          raise ParseError, 408
+        end
+
+        def multiplex(connection, reader)
+          H2::Session.new(connection, @limits, @app).run(reader.rest)
+        end
 
         # Serves the next request. True when another one may follow.
         def exchange(connection, reader, number)

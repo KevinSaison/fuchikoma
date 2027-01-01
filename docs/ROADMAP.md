@@ -199,7 +199,7 @@ connections and the Rack 3 core test suite passes.
 Done when: curl and a browser can use HTTP/1.1 and HTTP/2 over TLS, and
 streaming responses work.
 
-- [ ] `feat(runtime): add HTTP/2 support with stream multiplexing`
+- [x] `feat(runtime): add HTTP/2 support with stream multiplexing`
 - [ ] `feat(runtime): add TLS termination with certificate reload`
 - [ ] `feat(runtime): add chunked and streaming responses`
 - [ ] `feat(runtime): add request limits for headers, body size and idle time`

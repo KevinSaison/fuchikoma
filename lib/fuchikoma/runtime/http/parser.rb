@@ -44,6 +44,19 @@ module Fuchikoma
             headers
           end
 
+          # Whether +value+ can name a host and a port.
+          #
+          # @api private
+          def authority?(value)
+            match = AUTHORITY.match(value)
+            return false unless match
+
+            address = match[:ipv6]
+            !address || IPAddr.new(address.to_s).ipv6?
+          rescue IPAddr::Error
+            false
+          end
+
           private
 
           def request_line(reader, limits)
@@ -102,16 +115,6 @@ module Fuchikoma
             host = headers["host"]
             raise ParseError, 400 if host.nil? && version == "1.1"
             raise ParseError, 400 if host && !authority?(host)
-          end
-
-          def authority?(value)
-            match = AUTHORITY.match(value)
-            return false unless match
-
-            address = match[:ipv6]
-            !address || IPAddr.new(address.to_s).ipv6?
-          rescue IPAddr::Error
-            false
           end
         end
       end
