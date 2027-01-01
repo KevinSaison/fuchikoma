@@ -67,3 +67,4 @@ needs a new RFC.
 | [004](004-persistence-adapter.md) | Persistence adapter contract | Accepted (founding period) | 2026-12-04 |
 | [005](005-sidecar-mode.md) | Sidecar mode with a Rails app | Accepted (founding period) | 2026-12-04 |
 | [006](006-phase-1-before-gate-a.md) | Phase 1 starts while gate A is open | Proposed | |
+| [007](007-http2.md) | HTTP/2 on the http-2 gem | Proposed | |
